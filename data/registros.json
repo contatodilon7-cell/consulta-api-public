@@ -3,85 +3,160 @@
     "id": "seed-osi-tcpip",
     "titulo": "Modelo OSI vs TCP/IP",
     "categoria": "Redes",
-    "tags": [
-      "redes",
-      "osi",
-      "tcp",
-      "ip",
-      "concurso"
-    ],
-    "conteudo": "O modelo OSI tem 7 camadas (Fisica, Enlace, Rede, Transporte, Sessao, Apresentacao, Aplicacao). O modelo TCP/IP condensa em 4 camadas (Acesso a Rede, Internet, Transporte, Aplicacao). TCP oferece entrega confiavel orientada a conexao (handshake em 3 vias); UDP e sem conexao e foca em baixa latencia.",
+    "tags": ["redes", "osi", "tcp", "udp", "ip", "concurso"],
+    "conteudo": "O modelo OSI tem 7 camadas: Fisica, Enlace, Rede, Transporte, Sessao, Apresentacao e Aplicacao. O TCP/IP condensa em 4 camadas: Acesso a Rede, Internet, Transporte e Aplicacao. TCP oferece entrega confiavel orientada a conexao (handshake em 3 vias); UDP nao garante entrega e foca em baixa latencia (DNS, streaming).",
+    "criadoEm": "2026-12-17T06:00:00.000Z"
+  },
+  {
+    "id": "seed-dns-registros",
+    "titulo": "DNS e Tipos de Registros (A, AAAA, CNAME, MX, NS, TXT, SOA, PTR)",
+    "categoria": "Redes",
+    "tags": ["dns", "dominio", "mx", "txt", "ptr", "redes"],
+    "conteudo": "A aponta dominio para IPv4; AAAA aponta para IPv6; CNAME cria alias para outro nome; MX define servidores de e-mail com prioridade; NS aponta servidores autoritativos de nomes; TXT guarda verificacoes e politicas como SPF, DKIM e DMARC; SOA indica autoridade e tempos da zona; PTR faz resolucao reversa de IP para nome.",
+    "criadoEm": "2026-12-17T06:00:00.000Z"
+  },
+  {
+    "id": "seed-cidr-rfc1918",
+    "titulo": "Sub-redes IPv4, CIDR e Faixas Privadas (RFC 1918)",
+    "categoria": "Redes",
+    "tags": ["ipv4", "cidr", "subrede", "rfc1918", "redes", "nat"],
+    "conteudo": "CIDR substituiu classes fixas usando prefixo /N (ex: /24 tem 256 IPs e 254 utilizaveis). A RFC 1918 reserva para redes internas nao roteaveis na internet: 10.0.0.0/8, 172.16.0.0/12 e 192.168.0.0/16. Loopback usa 127.0.0.0/8 e CGNAT usa 100.64.0.0/10 (RFC 6598).",
+    "criadoEm": "2026-12-17T06:00:00.000Z"
+  },
+  {
+    "id": "seed-portas-essenciais",
+    "titulo": "Portas TCP/UDP Essenciais para Provas e Infra",
+    "categoria": "Redes",
+    "tags": ["portas", "tcp", "udp", "ssh", "https", "redes"],
+    "conteudo": "Principais portas cobradas em concursos: 21 (FTP), 22 (SSH/SFTP), 25 (SMTP), 53 (DNS UDP/TCP), 80 (HTTP), 443 (HTTPS/TLS), 465/587 (SMTP seguro), 993 (IMAPS), 3306 (MySQL), 5432 (PostgreSQL), 6379 (Redis), 3389 (RDP).",
+    "criadoEm": "2026-12-17T06:00:00.000Z"
+  },
+  {
+    "id": "seed-seguranca-cid",
+    "titulo": "Seguranca da Informacao - Triade CID e Pilares Complementares",
+    "categoria": "Seguranca",
+    "tags": ["seguranca", "cid", "cia", "autenticidade", "integridade"],
+    "conteudo": "Pilares basicos: Confidencialidade (acesso somente autorizado, ex: criptografia e controle de acesso), Integridade (protecao contra alteracao indevida, ex: SHA-256 e HMAC) e Disponibilidade (servico operacional, ex: redundancia e backup). Complementos frequentes: Autenticidade, Nao Repudio (irretratabilidade) e Conformidade.",
+    "criadoEm": "2026-12-17T06:00:00.000Z"
+  },
+  {
+    "id": "seed-tls-x509-hsts",
+    "titulo": "TLS/SSL, Certificados X.509 e HSTS",
+    "categoria": "Seguranca",
+    "tags": ["tls", "ssl", "https", "x509", "hsts", "seguranca"],
+    "conteudo": "TLS garante confidencialidade e integridade em transito via handshake assimetrico seguido de chave simetrica de sessao (TLS 1.3 reduz para 1-RTT e remove cifras obsoletas). Certificados X.509 vinculam a chave publica ao dominio (CN/SAN) assinados por uma AC confiavel. HSTS obriga o navegador a usar apenas HTTPS.",
+    "criadoEm": "2026-12-17T06:00:00.000Z"
+  },
+  {
+    "id": "seed-owasp-top10",
+    "titulo": "OWASP Top 10 - Falhas Criticas em Aplicacoes Web",
+    "categoria": "Seguranca",
+    "tags": ["owasp", "sqli", "xss", "ssrf", "seguranca", "web"],
+    "conteudo": "Principais riscos web: Broken Access Control (controle de acesso falho), Cryptographic Failures, Injection (SQL Injection mitigado com consultas parametrizadas), XSS (mitigado com escape de saida e CSP), SSRF (servidor induzido a requisitar IPs internos, mitigado validando alvos/bloqueando faixas privadas) e falhas de autenticacao.",
+    "criadoEm": "2026-12-17T06:00:00.000Z"
+  },
+  {
+    "id": "seed-criptografia-hash",
+    "titulo": "Criptografia Simetrica, Assimetrica e Funcoes Hash",
+    "categoria": "Seguranca",
+    "tags": ["criptografia", "aes", "rsa", "ecc", "sha256", "hash"],
+    "conteudo": "Simetrica (AES-256, ChaCha20) usa a mesma chave para cifrar e decifrar e e rapida para grandes volumes. Assimetrica (RSA, ECC/ECDSA) usa par de chaves publica e privada para troca de chaves e assinatura digital. Hash (SHA-256, Argon2 para senhas) e unidirecional e verifica integridade sem permitir reversao.",
     "criadoEm": "2026-12-17T06:00:00.000Z"
   },
   {
     "id": "seed-http-status",
     "titulo": "Codigos de Status HTTP (2xx, 3xx, 4xx, 5xx)",
     "categoria": "Desenvolvimento Web",
-    "tags": [
-      "http",
-      "api",
-      "rest",
-      "status",
-      "web"
-    ],
-    "conteudo": "2xx indica sucesso (200 OK, 201 Created, 204 No Content). 3xx indica redirecionamento (301 Permanente, 302 Temporario). 4xx indica erro do cliente (400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 429 Too Many Requests). 5xx indica erro interno ou indisponibilidade no servidor (500, 502, 503, 504).",
+    "tags": ["http", "api", "rest", "status", "web"],
+    "conteudo": "2xx sucesso (200 OK, 201 Created, 204 No Content). 3xx redirecionamento (301 Permanente, 302 Temporario, 304 Not Modified). 4xx erro do cliente (400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 429 Too Many Requests). 5xx erro no servidor (500 Internal Error, 502 Bad Gateway, 503 Unavailable, 504 Timeout).",
     "criadoEm": "2026-12-17T06:00:00.000Z"
   },
   {
-    "id": "seed-lgpd",
-    "titulo": "LGPD (Lei 13.709/2018) - Principios e Bases Legais",
-    "categoria": "Legislacao e Governanca",
-    "tags": [
-      "lgpd",
-      "privacidade",
-      "anpd",
-      "dados",
-      "concurso"
-    ],
-    "conteudo": "A LGPD regula o tratamento de dados pessoais no Brasil. Principios centrais: finalidade, adequacao, necessidade, livre acesso, qualidade dos dados, transparencia, seguranca, prevencao, nao discriminacao e responsabilizacao. Dados sensiveis exigem protecao reforcada. A ANPD fiscaliza e aplica sancoes administrativas.",
+    "id": "seed-rest-idempotencia",
+    "titulo": "Arquitetura REST, Idempotencia e Rate Limiting",
+    "categoria": "Desenvolvimento Web",
+    "tags": ["rest", "api", "idempotencia", "ratelimit", "cache"],
+    "conteudo": "Em REST, GET, HEAD, PUT e DELETE devem ser idempotentes (repetir a mesma requisicao produz o mesmo estado final); POST nao e idempotente por padrao. Rate limiting (HTTP 429 + cabecalhos X-RateLimit-*) protege APIs contra abuso e sobrecarga usando janela deslizante ou token bucket.",
+    "criadoEm": "2026-12-17T06:00:00.000Z"
+  },
+  {
+    "id": "seed-auth-api-jwt-oauth",
+    "titulo": "Autenticacao de APIs: API Key, JWT, OAuth 2.0 e CORS",
+    "categoria": "Desenvolvimento Web",
+    "tags": ["jwt", "oauth2", "apikey", "cors", "autenticacao"],
+    "conteudo": "API Key identifica aplicacoes simples via cabecalho (ex: X-API-Key). JWT (Header.Payload.Signature) transporta claims assinadas sem estado no servidor, mas nunca deve guardar segredos no payload (Base64Url e legivel). OAuth 2.0 delega autorizacao com tokens de acesso. CORS controla no navegador quais origens podem ler respostas de outro dominio.",
     "criadoEm": "2026-12-17T06:00:00.000Z"
   },
   {
     "id": "seed-acid",
     "titulo": "Bancos de Dados Relacionais - Propriedades ACID",
     "categoria": "Banco de Dados",
-    "tags": [
-      "sql",
-      "acid",
-      "transacoes",
-      "sgbd",
-      "banco"
-    ],
-    "conteudo": "ACID garante confiabilidade transacional: Atomicidade (tudo ou nada), Consistencia (regras e restricoes preservadas), Isolamento (execucoes concorrentes nao interferem entre si) e Durabilidade (apos commit, dados persistem mesmo em falha de energia).",
+    "tags": ["sql", "acid", "transacoes", "sgbd", "banco"],
+    "conteudo": "ACID garante confiabilidade transacional: Atomicidade (tudo ou nada via commit/rollback), Consistencia (regras, chaves e restricoes preservadas), Isolamento (transacoes concorrentes nao corrompem estado umas das outras) e Durabilidade (apos commit, dados persistem via WAL mesmo com queda de energia).",
+    "criadoEm": "2026-12-17T06:00:00.000Z"
+  },
+  {
+    "id": "seed-normalizacao",
+    "titulo": "Normalizacao Relacional (1FN, 2FN, 3FN) e Chaves",
+    "categoria": "Banco de Dados",
+    "tags": ["normalizacao", "1fn", "2fn", "3fn", "sql", "modelagem"],
+    "conteudo": "1FN exige valores atomicos (sem listas ou grupos repetidos numa celula). 2FN exige estar na 1FN e eliminar dependencias parciais de chave composta. 3FN exige estar na 2FN e eliminar dependencias transitivas entre atributos nao-chave. Chaves primarias identificam unicamente; chaves estrangeiras garantem integridade referencial.",
+    "criadoEm": "2026-12-17T06:00:00.000Z"
+  },
+  {
+    "id": "seed-indices-joins",
+    "titulo": "Indices B-Tree, Tipos de JOIN e Otimizacao SQL",
+    "categoria": "Banco de Dados",
+    "tags": ["sql", "indice", "btree", "join", "explain"],
+    "conteudo": "Indices B-Tree aceleram buscas WHERE, ORDER BY e JOIN em troca de leve custo extra em INSERT/UPDATE. INNER JOIN retorna apenas correspondencias em ambas tabelas; LEFT JOIN mantem toda tabela a esquerda; FULL JOIN une tudo. Use EXPLAIN ANALYZE para identificar full table scans.",
     "criadoEm": "2026-12-17T06:00:00.000Z"
   },
   {
     "id": "seed-sfn-pix-ispb",
-    "titulo": "Sistema Financeiro Nacional - PIX, COMPE e ISPB",
+    "titulo": "Sistema Financeiro Nacional - PIX, COMPE, ISPB e STR",
     "categoria": "Mercado Bancario",
-    "tags": [
-      "banco",
-      "ispb",
-      "compe",
-      "pix",
-      "bacen",
-      "sfn"
-    ],
-    "conteudo": "COMPE e o codigo de 3 digitos usado tradicionalmente em compensacao e TED (ex: 001 BB, 237 Bradesco, 341 Itau, 260 Nubank). ISPB e o identificador de 8 digitos do Sistema de Pagamentos Brasileiro gerido pelo Banco Central, obrigatorio no STR e no arranjo PIX.",
+    "tags": ["banco", "ispb", "compe", "pix", "bacen", "sfn"],
+    "conteudo": "COMPE e o codigo historico de 3 digitos usado em compensacao e TED (ex: 001 BB, 237 Bradesco, 341 Itau, 260 Nubank). ISPB e o identificador de 8 digitos no Sistema de Pagamentos Brasileiro (SPB), obrigatorio no STR e no PIX. O SPI liquida transferencias PIX em segundos 24/7 sob regulacao do Banco Central.",
     "criadoEm": "2026-12-17T06:00:00.000Z"
   },
   {
-    "id": "seed-seguranca-cid",
-    "titulo": "Seguranca da Informacao - Triade CID",
-    "categoria": "Seguranca",
-    "tags": [
-      "seguranca",
-      "cid",
-      "cia",
-      "criptografia",
-      "autenticacao"
-    ],
-    "conteudo": "Pilares basicos: Confidencialidade (acesso apenas por autorizados, ex: criptografia), Integridade (dados nao alterados indevidamente, ex: hash SHA-256 e assinatura digital) e Disponibilidade (servico acessivel quando necessario, ex: redundancia e backup). Complementos comuns em provas: Autenticidade e Nao Repudio.",
+    "id": "seed-lgpd",
+    "titulo": "LGPD (Lei 13.709/2018) - Principios, Bases Legais e ANPD",
+    "categoria": "Legislacao e Governanca",
+    "tags": ["lgpd", "privacidade", "anpd", "dados", "concurso"],
+    "conteudo": "A LGPD regula dados pessoais no Brasil. Principios: finalidade, adequacao, necessidade (minimizacao), livre acesso, qualidade dos dados, transparencia, seguranca, prevencao, nao discriminacao e responsabilizacao. Bases legais incluem consentimento, cumprimento legal, execucao de contrato e legitimo interesse. A ANPD fiscaliza e aplica sancoes.",
+    "criadoEm": "2026-12-17T06:00:00.000Z"
+  },
+  {
+    "id": "seed-open-finance",
+    "titulo": "Open Finance Brasil e Seguranca em APIs Bancarias",
+    "categoria": "Mercado Bancario",
+    "tags": ["openfinance", "bacen", "mtls", "fapi", "api", "banco"],
+    "conteudo": "Open Finance permite o compartilhamento padronizado de dados e iniciacao de pagamentos mediante consentimento explicito do cliente com prazo definido. Utiliza perfil FAPI sobre OAuth 2.0/OIDC, autenticacao mutua TLS (mTLS) com certificados ICP-Brasil e assinatura de payloads (JWS).",
+    "criadoEm": "2026-12-17T06:00:00.000Z"
+  },
+  {
+    "id": "seed-linux-essencial",
+    "titulo": "Linux Essencial: Permissoes, Processos e Logs",
+    "categoria": "Infra e Governanca",
+    "tags": ["linux", "chmod", "systemd", "logs", "so"],
+    "conteudo": "Permissoes POSIX dividem-se em dono, grupo e outros: r=4, w=2, x=1 (ex: 755 rwxr-xr-x, 600 rw------- para chaves privadas). chown altera dono/grupo. systemctl gerencia servicos systemd; journalctl consulta logs do sistema; ss/ip monitoram sockets e interfaces de rede.",
+    "criadoEm": "2026-12-17T06:00:00.000Z"
+  },
+  {
+    "id": "seed-docker-containers",
+    "titulo": "Docker, Containers e Healthchecks em Producao",
+    "categoria": "Infra e Governanca",
+    "tags": ["docker", "container", "healthcheck", "deploy", "infra"],
+    "conteudo": "Containers isolam processos usando namespaces e cgroups compartilhando o kernel do host, sendo mais leves que VMs. Imagens sao construidas em camadas imutaveis via Dockerfile. Boas praticas incluem imagens enxutas (alpine), usuario sem root, HEALTHCHECK ativo e encerramento gracioso em SIGTERM.",
+    "criadoEm": "2026-12-17T06:00:00.000Z"
+  },
+  {
+    "id": "seed-itil-cobit",
+    "titulo": "Governanca de TI: ITIL 4, COBIT e Gestao de Incidentes",
+    "categoria": "Infra e Governanca",
+    "tags": ["itil", "cobit", "governanca", "incidente", "sla"],
+    "conteudo": "COBIT alinha TI aos objetivos de negocio (governanca vs gestao). ITIL 4 foca na criacao de valor por servicos: Incidente e interrupcao nao planejada (objetivo: restaurar o servico rapido conforme SLA); Problema e a causa raiz de um ou mais incidentes; Mudanca controla alteracoes avaliando risco e impacto.",
     "criadoEm": "2026-12-17T06:00:00.000Z"
   }
 ]

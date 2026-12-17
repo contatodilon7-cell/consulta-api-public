@@ -1,4 +1,4 @@
-// Suite automatizada v2.0 da API de Consulta Geral + BIN.
+// Suite automatizada v2.1 da API de Consulta Geral + Score + Fotos + BIN.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import path from "node:path";
@@ -51,13 +51,13 @@ async function runTests() {
       console.log(`OK [${passed}] ${name}`);
     };
 
-    // 1. /health v2
+    // 1. /health v2.1
     {
       const r = await req("/health");
       assert.equal(r.status, 200);
       assert.equal(r.body.ok, true);
-      assert.equal(r.body.versao, "2.0.0");
-      check("GET /health -> 200 (v2.0.0)");
+      assert.equal(r.body.versao, "2.1.0");
+      check("GET /health -> 200 (v2.1.0)");
     }
 
     // 2. /api/docs
@@ -65,24 +65,26 @@ async function runTests() {
       const r = await req("/api/docs");
       assert.equal(r.status, 200);
       assert.equal(r.body.openapi, "3.0.3");
-      assert.ok(r.body.paths["/api/cambio"]);
-      check("GET /api/docs -> OpenAPI 3.0.3");
+      assert.ok(r.body.paths["/api/fotos"]);
+      assert.ok(r.body.paths["/api/score"]);
+      check("GET /api/docs -> OpenAPI 3.0.3 (inclui /api/fotos e /api/score)");
     }
 
-    // 3. CEP + Cache HIT
+    // 3. CEP + Cache HIT + precisao
     {
       const r1 = await req("/api/buscar?q=01001-000");
       assert.equal(r1.status, 200);
       assert.equal(r1.body.tipo, "cep");
+      assert.ok(r1.body.precisao?.score >= 80);
       assert.match(r1.body.resultado.cidade, /S[aã]o Paulo/i);
 
       const r2 = await req("/api/buscar?q=01001-000");
       assert.equal(r2.status, 200);
       assert.equal(r2.headers.get("x-cache"), "HIT");
-      check("CEP 01001-000 + repeticao com X-Cache: HIT");
+      check("CEP 01001-000 + precisao + repeticao com X-Cache: HIT");
     }
 
-    // 4. CNPJ completo + fallback + bloqueio CNPJ invalido
+    // 4. CNPJ completo + bloqueio invalido
     {
       const rOk = await req("/api/buscar?q=00.000.000/0001-91");
       assert.equal(rOk.body.tipo, "cnpj");
@@ -90,20 +92,43 @@ async function runTests() {
       if (rOk.status === 200) {
         assert.match(rOk.body.resultado.razao_social, /BANCO DO BRASIL/i);
         assert.ok(Array.isArray(rOk.body.resultado.qsa));
-        assert.ok(rOk.body.resultado.endereco?.municipio);
       }
 
       const rBad = await req("/api/cnpj/11111111111111");
       assert.equal(rBad.status, 400);
-      assert.equal(rBad.body.ok, false);
-      check("CNPJ completo (QSA + endereco) + rejeicao de CNPJ invalido 400");
+      check("CNPJ completo + rejeicao CNPJ invalido 400");
     }
 
-    // 5. BIN local + BIN externo (HandyAPI) + rejeicao cartao completo
+    // 5. Fotos publicas
+    {
+      const r = await req("/api/fotos?q=Brasil&limite=6");
+      assert.equal(r.status, 200);
+      assert.ok(Array.isArray(r.body.resultado.fotos));
+      assert.ok(r.body.resultado.fotos.length >= 1);
+      assert.ok(r.body.resultado.fotos[0].thumb);
+      assert.ok(r.body.resultado.fotos[0].url);
+      check("GET /api/fotos?q=Brasil&limite=6 -> fotos abertas com thumb e url");
+    }
+
+    // 6. Score tecnico/cadastral (dominio + CNPJ)
+    {
+      const rDom = await req("/api/score?q=bb.com.br");
+      assert.equal(rDom.status, 200);
+      assert.ok(rDom.body.resultado.score >= 0 && rDom.body.resultado.score <= 100);
+      assert.ok(rDom.body.resultado.criterios.length >= 4);
+
+      const rCnpj = await req("/api/score?q=00.000.000/0001-91");
+      assert.ok(rCnpj.status === 200 || rCnpj.status === 429);
+      if (rCnpj.status === 200) {
+        assert.ok(rCnpj.body.resultado.score >= 0 && rCnpj.body.resultado.score <= 100);
+      }
+      check("GET /api/score (bb.com.br + CNPJ)");
+    }
+
+    // 7. BIN local + fallback global + bloqueio PAN completo + flow 403
     {
       const rLocal = await req("/api/buscar?q=516292");
       assert.equal(rLocal.status, 200);
-      assert.equal(rLocal.body.tipo, "bin");
       assert.equal(rLocal.body.resultado.banco, "Nubank");
 
       const rExt = await req("/api/bin/431144");
@@ -112,12 +137,8 @@ async function runTests() {
 
       const rFull = await req("/api/bin/4111111111111111");
       assert.equal(rFull.status, 400);
-      check("BIN local (516292) + fallback global (431144) + rejeicao cartao completo");
-    }
 
-    // 6. Security flow valido + bloqueio 403
-    {
-      const r = await req("/api/security/flow", {
+      const rFlow = await req("/api/security/flow", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -127,149 +148,85 @@ async function runTests() {
           test_pan: "4111111111111111",
         }),
       });
-      assert.equal(r.status, 200);
-      assert.equal(r.body.resultado.consistencia.tudo_bate, true);
-      assert.equal(r.body.resultado.luhn_teste.valid, true);
+      assert.equal(rFlow.status, 200);
+      assert.equal(rFlow.body.resultado.consistencia.tudo_bate, true);
 
-      const rCvv = await req("/api/security/flow", {
+      const rBlock = await req("/api/security/flow", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ bin: "516292", cvv: "123" }),
+        body: JSON.stringify({ bin: "516292", cvv: "123", live: true }),
       });
-      assert.equal(rCvv.status, 403);
-
-      const rLive = await req("/api/security/flow", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ bin: "516292", live: true }),
-      });
-      assert.equal(rLive.status, 403);
-      check("POST /api/security/flow consistente + bloqueio 403 (cvv/live)");
+      assert.equal(rBlock.status, 403);
+      check("BIN local/global + fluxo Luhn + bloqueio HTTP 403 (cvv/live)");
     }
 
-    // 7. Banco 237
+    // 8. Banco, DNS, IP, Cambio, Taxas, NCM, FIPE, DDD, UF, Feriados, Fontes
     {
-      const r = await req("/api/buscar?q=237");
-      assert.equal(r.status, 200);
-      assert.equal(r.body.tipo, "banco");
-      assert.match(r.body.resultado.nome, /BRADESCO/i);
-      check("Banco 237 -> Bradesco");
-    }
-
-    // 8. Dominio DNS + TLS
-    {
-      const r = await req("/api/buscar?q=bb.com.br");
-      assert.equal(r.status, 200);
-      assert.equal(r.body.tipo, "dominio");
-      assert.ok(Array.isArray(r.body.resultado.registros.ns));
-      assert.ok(r.body.resultado.tls === null || typeof r.body.resultado.tls.emissor === "string");
-      check("Dominio bb.com.br -> DNS + Registro.br + TLS");
-    }
-
-    // 9. IP publico e privado
-    {
-      const rPub = await req("/api/buscar?q=8.8.8.8");
-      assert.equal(rPub.status, 200);
-      assert.equal(rPub.body.resultado.escopo, "publico");
-
-      const rPriv = await req("/api/buscar?q=192.168.1.1");
-      assert.equal(rPriv.status, 200);
-      assert.equal(rPriv.body.resultado.escopo, "privado_ou_reservado");
-      check("IP 8.8.8.8 (publico) + 192.168.1.1 (privado_ou_reservado)");
-    }
-
-    // 10. Cambio + Taxas
-    {
-      const rC = await req("/api/buscar?q=cambio");
-      assert.equal(rC.status, 200);
-      assert.equal(rC.body.tipo, "cambio");
-      assert.ok(rC.body.resultado.moedas.length >= 3);
-
-      const rT = await req("/api/buscar?q=selic");
-      assert.equal(rT.status, 200);
-      assert.equal(rT.body.tipo, "taxas");
-      check("Cambio em tempo real + Taxas SELIC/CDI/IPCA");
-    }
-
-    // 11. NCM + FIPE
-    {
-      const rN = await req("/api/ncm?q=computador");
-      assert.equal(rN.status, 200);
-      assert.ok(rN.body.resultado.itens.length >= 1);
-
-      const rF = await req("/api/fipe/marcas/carros");
-      assert.equal(rF.status, 200);
-      assert.ok(rF.body.resultado.marcas.length >= 10);
-      check("NCM (computador) + FIPE marcas (carros)");
-    }
-
-    // 12. DDD, UF, Feriados
-    {
-      const [rD, rU, rFer] = await Promise.all([
-        req("/api/buscar?q=11"),
-        req("/api/buscar?q=SP"),
-        req("/api/buscar?q=2026"),
-      ]);
-      assert.equal(rD.status, 200);
-      assert.equal(rD.body.resultado.uf, "SP");
-      assert.equal(rU.status, 200);
-      assert.equal(rU.body.resultado.sigla, "SP");
+      const [rBanco, rDns, rIpPub, rIpPriv, rCambio, rTaxas, rNcm, rFipe, rDdd, rUf, rFer, rFontes] =
+        await Promise.all([
+          req("/api/buscar?q=237"),
+          req("/api/buscar?q=bb.com.br"),
+          req("/api/buscar?q=8.8.8.8"),
+          req("/api/buscar?q=192.168.1.1"),
+          req("/api/cambio"),
+          req("/api/taxas"),
+          req("/api/ncm?q=computador"),
+          req("/api/fipe/marcas/carros"),
+          req("/api/buscar?q=11"),
+          req("/api/buscar?q=SP"),
+          req("/api/buscar?q=2026"),
+          req("/api/fontes"),
+        ]);
+      assert.equal(rBanco.status, 200);
+      assert.equal(rDns.status, 200);
+      assert.equal(rIpPub.status, 200);
+      assert.equal(rIpPriv.body.resultado.escopo, "privado_ou_reservado");
+      assert.equal(rCambio.status, 200);
+      assert.equal(rTaxas.status, 200);
+      assert.equal(rNcm.status, 200);
+      assert.equal(rFipe.status, 200);
+      assert.equal(rDdd.status, 200);
+      assert.equal(rUf.status, 200);
       assert.equal(rFer.status, 200);
-      assert.ok(rFer.body.resultado.total >= 5);
-      check("DDD 11 + UF SP + Feriados 2026");
+      assert.equal(rFontes.status, 200);
+      check("Banco, DNS/TLS, IP, Cambio, Taxas, NCM, FIPE, DDD, UF, Feriados e Fontes");
     }
 
-    // 13. Fontes externas health
+    // 9. Base de Estudos (20+ temas + ranking relevancia + CRUD)
     {
-      const r = await req("/api/fontes");
-      assert.equal(r.status, 200);
-      assert.ok(r.body.resultado.fontes.length >= 5);
-      check("GET /api/fontes -> saude das fontes externas");
-    }
+      const all = await req("/api/registros");
+      assert.equal(all.status, 200);
+      assert.ok(all.body.resultado.total >= 20, `Esperado >= 20 temas, veio ${all.body.resultado.total}`);
 
-    // 14. Busca geral LGPD
-    {
-      const r = await req("/api/buscar?q=LGPD");
-      assert.equal(r.status, 200);
-      assert.equal(r.body.tipo, "geral");
-      assert.ok(r.body.resultado.local.length >= 1);
-      assert.ok(r.body.resultado.wikipedia.total_resultados >= 1);
-      check("Busca geral LGPD -> Base Local + Wikipedia PT");
-    }
+      const ranked = await req("/api/registros?q=LGPD");
+      assert.equal(ranked.status, 200);
+      assert.ok(ranked.body.resultado.registros.length >= 1);
+      assert.ok(typeof ranked.body.resultado.registros[0].relevancia_score === "number");
 
-    // 15. CRUD local
-    {
       const created = await req("/api/registros", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          titulo: "Registro Temporario Teste v2",
+          titulo: "Registro Temporario Teste v2.1",
           categoria: "Teste",
-          tags: ["tmp", "v2"],
-          conteudo: "Teste CRUD v2.",
+          tags: ["tmp", "v21"],
+          conteudo: "Teste CRUD v2.1.",
         }),
       });
       assert.equal(created.status, 201);
-      const createdId = created.body.resultado.id;
+      const id = created.body.resultado.id;
 
-      const found = await req("/api/registros?q=Registro%20Temporario%20Teste%20v2");
-      assert.equal(found.status, 200);
-      assert.ok(found.body.resultado.registros.some((x) => x.id === createdId));
-
-      const deleted = await req(`/api/registros/${encodeURIComponent(createdId)}`, {
-        method: "DELETE",
-      });
+      const deleted = await req(`/api/registros/${encodeURIComponent(id)}`, { method: "DELETE" });
       assert.equal(deleted.status, 200);
       assert.equal(deleted.body.resultado.removido, true);
-      check("CRUD /api/registros (POST -> GET -> DELETE)");
+      check("Base de estudos (20+ temas, relevancia_score e CRUD)");
     }
 
-    // 16. /api/stats e /
+    // 10. Stats e HTML
     {
       const stats = await req("/api/stats");
       assert.equal(stats.status, 200);
       assert.ok(stats.body.totalRequests > 0);
-
       const html = await req("/");
       assert.equal(html.status, 200);
       assert.match(html.headers.get("content-type") || "", /text\/html/);

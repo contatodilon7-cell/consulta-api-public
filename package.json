@@ -1,7 +1,7 @@
 {
   "name": "api-consulta-painel",
-  "version": "2.0.0",
-  "description": "API unificada de consulta de dados publicos gerais, metadados publicos de BIN e base local para estudo de TI.",
+  "version": "2.1.0",
+  "description": "API unificada de consulta de dados publicos, score tecnico/cadastral publico, fotos abertas, metadados de BIN e base de estudos de TI.",
   "type": "module",
   "scripts": {
     "start": "node server.js",
