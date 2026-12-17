@@ -1,15 +1,34 @@
-// language: Node 22 ESM — CONSULTA BR v3.0.0 (Empresarial, Fiscal, BCB, Score, Fotos & Estudos TI)
+// language: Node 22 ESM — SMART CONSULTAS BR v4.0.0 (Painel Empresarial 360°, Receita/RDAP, BCB, Fiscal, Base Propria & Conectores)
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   decodeBoleto,
+  decodeCnjProcess,
   decodeNfeKey,
+  decodePixPayload,
   generatePixPayload,
   validateCpf,
+  validatePlate,
 } from "./lib/business.js";
 import { Metrics, RateLimiter } from "./lib/cache.js";
+import {
+  addCaseItem,
+  clearHistory,
+  clearImportedBase,
+  createCase,
+  deleteCase,
+  deleteCustomRecord,
+  importCustomBase,
+  listCases,
+  listConnectors,
+  listHistory,
+  logHistory,
+  queryConnector,
+  saveConnector,
+  searchCustomBase,
+} from "./lib/databank.js";
 import { buildOpenApiSpec } from "./lib/openapi.js";
 import {
   cache,
@@ -22,21 +41,28 @@ import {
   queryCambio,
   queryCep,
   queryCnpj,
+  queryCvmCorretoras,
   queryDdd,
   queryDomain,
   queryDossie,
+  queryEmailCorporate,
+  queryEverything360,
   queryFeriados,
   queryFipeMarcas,
   queryFipePreco,
+  queryFipeVeiculos,
   queryFotos,
   queryIp,
   queryNcm,
+  queryPixParticipants,
+  queryRdapBrEntity,
   queryScore,
   queryTaxas,
   queryUf,
   queryWiki,
   runBatchQuery,
   searchBanks,
+  searchCompanyByName,
   syncOfficialBases,
   universalSearch,
 } from "./lib/providers.js";
@@ -79,13 +105,13 @@ function sendJson(res, status, payload, extraHeaders = {}) {
   res.end(JSON.stringify(payload, null, 2));
 }
 
-function readJsonBody(req) {
+function readJsonBody(req, maxBytes = 2_097_152) {
   return new Promise((resolve, reject) => {
     const chunks = [];
     let size = 0;
     req.on("data", (chunk) => {
       size += chunk.length;
-      if (size > 65_536) {
+      if (size > maxBytes) {
         reject(new Error("body_too_large"));
         req.destroy();
         return;
@@ -128,6 +154,28 @@ function serveStatic(reqPath, res) {
   return true;
 }
 
+const SKIP_HISTORY_TYPES = new Set([
+  "stats", "historico", "conectores_admin", "atualizacoes", "fontes", "casos", "base_admin",
+]);
+
+function summarizeForHistory(tipo, dados, result) {
+  if (!result.ok) return result.erro || "Falha";
+  if (!dados || typeof dados !== "object") return "OK";
+  if (tipo === "cnpj") return `${dados.razao_social || ""} (${dados.situacao || ""})`;
+  if (tipo === "dossie") return `${dados.empresa?.razao_social || ""} · Score ${dados.score_cadastral?.score ?? "-"}`;
+  if (tipo === "puxar_tudo") return `[${dados.tipo_detectado}] ${(dados.fontes_acionadas || []).slice(0, 3).join(", ")}`;
+  if (tipo === "empresa_nome") return dados.empresa_destaque ? `${dados.empresa_destaque.razao_social} (${dados.cnpj_descoberto})` : `${dados.candidatos_cnpj?.length || 0} candidato(s)`;
+  if (tipo === "email") return dados.empresa_titular ? `${dados.empresa_titular.razao_social} (${dados.dominio})` : `${dados.dominio} · MX ${dados.seguranca_email?.tem_mx ? "OK" : "-"}`;
+  if (tipo === "cep") return `${dados.logradouro || ""}, ${dados.cidade || ""}/${dados.uf || ""}`;
+  if (tipo === "dominio") return `${dados.dominio} · ${dados.rdap_br?.titular_cnpj || `TLS ${dados.tls ? "OK" : "-"}`}`;
+  if (tipo === "ip") return `${dados.ip} · ${dados.pais || dados.escopo || ""} (${dados.provedor || ""})`;
+  if (tipo === "score") return `Score ${dados.score}/100 (${dados.classificacao})`;
+  if (tipo === "lote") return `Lote ${dados.tipo}: ${dados.sucessos}/${dados.total} OK`;
+  if (tipo === "conector") return `${dados.conector} (${dados.conector_ativo ? "API ativa" : "offline"})`;
+  if (tipo === "validacao") return `${dados.tipo}: ${dados.valido === false ? "invalido" : "ok"}`;
+  return "Consulta concluida";
+}
+
 function sendProviderResult(res, startMs, tipo, consulta, result, rateHeaders) {
   const tempoMs = Date.now() - startMs;
   const cacheHeader = result.cacheStatus || "NONE";
@@ -138,6 +186,20 @@ function sendProviderResult(res, startMs, tipo, consulta, result, rateHeaders) {
     durationMs: tempoMs,
     cache: cacheHeader,
   });
+
+  if (!SKIP_HISTORY_TYPES.has(tipo) && consulta) {
+    try {
+      logHistory({
+        modulo: tipo,
+        consulta: String(consulta),
+        resumo: summarizeForHistory(tipo, result.dados, result),
+        status: result.status || (result.ok ? 200 : 400),
+        tempo_ms: tempoMs,
+      });
+    } catch {
+      // ignore history disk errors
+    }
+  }
 
   if (!result.ok) {
     return sendJson(
@@ -193,12 +255,12 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "GET" && pathname === "/health") {
     return sendJson(res, 200, {
       ok: true,
-      servico: "api-consulta-painel",
-      versao: "3.0.0",
+      servico: "smart-consultas-br",
+      versao: "4.0.0",
       node: process.version,
       uptime_s: Math.floor(process.uptime()),
       api_key_ativa: Boolean(API_KEY),
-      escopo: "Central empresarial e TI: dossie CNPJ, lote CSV, NF-e/Boleto/PIX, BCB SGS, dados publicos, score, fotos abertas, metadados BIN (sem live/CVV) e 26 guias.",
+      escopo: "Central empresarial de buscas 360: Puxar Tudo, Receita/IE/NIC.br RDAP, Nome/Email -> CNPJ, PIX SPI, CVM, FIPE, Base Propria, Casos, Historico e Conectores API.",
     });
   }
 
@@ -265,6 +327,137 @@ const server = http.createServer(async (req, res) => {
       if (req.method === "POST" && pathname === "/api/atualizacoes/sync") {
         const result = await syncOfficialBases();
         return sendProviderResult(res, startMs, "atualizacoes", "sync", result, rateHeaders);
+      }
+
+      if (req.method === "GET" && pathname === "/api/puxar-tudo") {
+        const q = url.searchParams.get("q") || "";
+        const result = await queryEverything360(q);
+        return sendProviderResult(res, startMs, "puxar_tudo", q, result, rateHeaders);
+      }
+
+      if (req.method === "GET" && pathname === "/api/empresa/nome") {
+        const q = url.searchParams.get("q") || "";
+        const result = await searchCompanyByName(q);
+        return sendProviderResult(res, startMs, "empresa_nome", q, result, rateHeaders);
+      }
+
+      if (req.method === "GET" && pathname.startsWith("/api/email/")) {
+        const email = decodeURIComponent(pathname.slice("/api/email/".length));
+        const result = await queryEmailCorporate(email);
+        return sendProviderResult(res, startMs, "email", email, result, rateHeaders);
+      }
+
+      if (req.method === "GET" && pathname.startsWith("/api/rdap/cnpj/")) {
+        const cnpj = decodeURIComponent(pathname.slice("/api/rdap/cnpj/".length));
+        const result = await queryRdapBrEntity(cnpj);
+        return sendProviderResult(res, startMs, "rdap_cnpj", cnpj, result, rateHeaders);
+      }
+
+      if (req.method === "GET" && pathname === "/api/pix/participantes") {
+        const q = url.searchParams.get("q") || "";
+        const result = await queryPixParticipants(q);
+        return sendProviderResult(res, startMs, "pix_participantes", q || "todos", result, rateHeaders);
+      }
+
+      if (req.method === "GET" && pathname === "/api/cvm/corretoras") {
+        const q = url.searchParams.get("q") || "";
+        const result = await queryCvmCorretoras(q);
+        return sendProviderResult(res, startMs, "cvm_corretoras", q || "todos", result, rateHeaders);
+      }
+
+      if (req.method === "GET" && pathname.startsWith("/api/fipe/veiculos/")) {
+        const parts = pathname.slice("/api/fipe/veiculos/".length).split("/").filter(Boolean);
+        const tipoFipe = decodeURIComponent(parts[0] || "carros");
+        const marcaFipe = decodeURIComponent(parts[1] || "");
+        const result = await queryFipeVeiculos(tipoFipe, marcaFipe);
+        return sendProviderResult(res, startMs, "fipe_veiculos", `${tipoFipe}/${marcaFipe}`, result, rateHeaders);
+      }
+
+      if (req.method === "GET" && pathname === "/api/base") {
+        const q = url.searchParams.get("q") || "";
+        const etiqueta = url.searchParams.get("etiqueta") || "";
+        const limite = url.searchParams.get("limite") || "30";
+        const dados = searchCustomBase({ q, etiqueta, limite });
+        return sendProviderResult(res, startMs, "base_admin", q || "lista", { ok: true, status: 200, cacheStatus: "LOCAL", dados }, rateHeaders);
+      }
+
+      if (req.method === "POST" && pathname === "/api/base/importar") {
+        const body = await readJsonBody(req, 2_097_152);
+        const r = importCustomBase(body);
+        return sendProviderResult(res, startMs, "base_admin", body?.etiqueta || "importacao", { ...r, cacheStatus: "LOCAL" }, rateHeaders);
+      }
+
+      if (req.method === "DELETE" && pathname.startsWith("/api/base/")) {
+        const id = decodeURIComponent(pathname.slice("/api/base/".length));
+        const resDel = deleteCustomRecord(id);
+        if (resDel === "protected") {
+          return sendProviderResult(res, startMs, "base_admin", id, { ok: false, status: 403, cacheStatus: "NONE", erro: "Registros de referencia nao podem ser excluidos." }, rateHeaders);
+        }
+        if (!resDel) {
+          return sendProviderResult(res, startMs, "base_admin", id, { ok: false, status: 404, cacheStatus: "NONE", erro: `Registro '${id}' nao encontrado na Base Propria.` }, rateHeaders);
+        }
+        return sendProviderResult(res, startMs, "base_admin", id, { ok: true, status: 200, cacheStatus: "LOCAL", dados: { removido: true, id } }, rateHeaders);
+      }
+
+      if (req.method === "DELETE" && pathname === "/api/base") {
+        const dados = clearImportedBase();
+        return sendProviderResult(res, startMs, "base_admin", "limpar", { ok: true, status: 200, cacheStatus: "LOCAL", dados }, rateHeaders);
+      }
+
+      if (req.method === "GET" && pathname === "/api/historico") {
+        const limite = url.searchParams.get("limite") || "50";
+        const itens = listHistory(limite);
+        return sendProviderResult(res, startMs, "historico", "lista", { ok: true, status: 200, cacheStatus: "LOCAL", dados: { total: itens.length, itens } }, rateHeaders);
+      }
+
+      if (req.method === "DELETE" && pathname === "/api/historico") {
+        const dados = clearHistory();
+        return sendProviderResult(res, startMs, "historico", "limpar", { ok: true, status: 200, cacheStatus: "LOCAL", dados }, rateHeaders);
+      }
+
+      if (req.method === "GET" && pathname === "/api/casos") {
+        const casos = listCases();
+        return sendProviderResult(res, startMs, "casos", "lista", { ok: true, status: 200, cacheStatus: "LOCAL", dados: { total: casos.length, casos } }, rateHeaders);
+      }
+
+      if (req.method === "POST" && pathname === "/api/casos") {
+        const body = await readJsonBody(req);
+        const r = createCase(body);
+        return sendProviderResult(res, startMs, "casos", body?.titulo || "novo", { ...r, cacheStatus: "LOCAL" }, rateHeaders);
+      }
+
+      if (req.method === "POST" && pathname.startsWith("/api/casos/") && pathname.endsWith("/item")) {
+        const id = decodeURIComponent(pathname.slice("/api/casos/".length, -"/item".length));
+        const body = await readJsonBody(req);
+        const r = addCaseItem(id, body);
+        return sendProviderResult(res, startMs, "casos", id, { ...r, cacheStatus: "LOCAL" }, rateHeaders);
+      }
+
+      if (req.method === "DELETE" && pathname.startsWith("/api/casos/")) {
+        const id = decodeURIComponent(pathname.slice("/api/casos/".length));
+        const okDel = deleteCase(id);
+        if (!okDel) {
+          return sendProviderResult(res, startMs, "casos", id, { ok: false, status: 404, cacheStatus: "NONE", erro: `Caso '${id}' nao encontrado.` }, rateHeaders);
+        }
+        return sendProviderResult(res, startMs, "casos", id, { ok: true, status: 200, cacheStatus: "LOCAL", dados: { removido: true, id } }, rateHeaders);
+      }
+
+      if (req.method === "GET" && pathname === "/api/conectores") {
+        const conectores = listConnectors();
+        return sendProviderResult(res, startMs, "conectores_admin", "lista", { ok: true, status: 200, cacheStatus: "LOCAL", dados: { total: conectores.length, conectores } }, rateHeaders);
+      }
+
+      if (req.method === "POST" && pathname === "/api/conectores") {
+        const body = await readJsonBody(req);
+        const r = saveConnector(body);
+        return sendProviderResult(res, startMs, "conectores_admin", body?.id || "config", { ...r, cacheStatus: "LOCAL" }, rateHeaders);
+      }
+
+      if (req.method === "POST" && pathname.startsWith("/api/conectores/") && pathname.endsWith("/consultar")) {
+        const id = decodeURIComponent(pathname.slice("/api/conectores/".length, -"/consultar".length));
+        const body = await readJsonBody(req);
+        const r = await queryConnector(id, body);
+        return sendProviderResult(res, startMs, "conector", `${id}:${body?.valor || ""}`, { ...r, cacheStatus: "NONE" }, rateHeaders);
       }
 
       if (req.method === "GET" && pathname.startsWith("/api/dossie/")) {
@@ -345,12 +538,27 @@ const server = http.createServer(async (req, res) => {
           return sendProviderResult(res, startMs, "validacao", "pix", { ...r, cacheStatus: "NONE" }, rateHeaders);
         }
 
+        if (tipo === "pix_decode" || tipo === "pix-decode") {
+          const r = decodePixPayload(body.valor ?? body.payload);
+          return sendProviderResult(res, startMs, "validacao", "pix_decode", { ...r, cacheStatus: "NONE" }, rateHeaders);
+        }
+
+        if (tipo === "cnj") {
+          const r = decodeCnjProcess(body.valor ?? body.numero);
+          return sendProviderResult(res, startMs, "validacao", "cnj", { ...r, cacheStatus: "NONE" }, rateHeaders);
+        }
+
+        if (tipo === "placa") {
+          const r = validatePlate(body.valor ?? body.placa);
+          return sendProviderResult(res, startMs, "validacao", "placa", { ...r, cacheStatus: "NONE" }, rateHeaders);
+        }
+
         return sendProviderResult(
           res,
           startMs,
           "validacao",
           tipo || "desconhecido",
-          { ok: false, status: 400, cacheStatus: "NONE", erro: "Informe tipo: nfe, boleto, cpf, cnpj ou pix." },
+          { ok: false, status: 400, cacheStatus: "NONE", erro: "Informe tipo: nfe, boleto, cpf, cnpj, pix, pix_decode, cnj ou placa." },
           rateHeaders
         );
       }
@@ -596,7 +804,7 @@ const server = http.createServer(async (req, res) => {
     } catch (err) {
       const msg =
         err?.message === "body_too_large"
-          ? "Corpo da requisicao excede 64 KB."
+          ? "Corpo da requisicao excede 2 MB."
           : err?.message === "invalid_json"
             ? "JSON malformado no corpo da requisicao."
             : `Erro interno: ${err?.message || err}`;
@@ -614,7 +822,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`API CONSULTA BR v3.0.0 rodando em http://${HOST}:${PORT}`);
+  console.log(`SMART CONSULTAS BR v4.0.0 rodando em http://${HOST}:${PORT}`);
 });
 
 function shutdown() {
