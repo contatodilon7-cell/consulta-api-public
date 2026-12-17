@@ -3,1388 +3,1829 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CONSULTA BR · Painel Unificado v2.1</title>
+  <title>CONSULTA BR · Central Empresarial, Fiscal & TI (v3.0.0)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #060807;
       --surface: #0c100e;
       --surface-2: #121815;
-      --line: rgba(255, 255, 255, 0.08);
-      --line-strong: rgba(255, 255, 255, 0.16);
-      --ink: #f1f5f2;
-      --ink-2: #9aa79f;
-      --ink-3: #647269;
+      --surface-3: #17201b;
+      --border: #1e2822;
+      --border-strong: #2b3a31;
+      --text: #eaf0ec;
+      --text-soft: #9ca8a1;
+      --text-muted: #68756e;
       --accent: #00c247;
-      --accent-soft: rgba(0, 194, 71, 0.12);
-      --accent-ink: #03170b;
+      --accent-soft: rgba(0, 194, 71, 0.14);
+      --accent-ink: #041209;
       --gold: #f5c814;
-      --blue: #1e5ce6;
-      --err: #e5484d;
-      --warn: #f5c814;
-      --font-display: "Chakra Petch", system-ui, -apple-system, sans-serif;
-      --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-      --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+      --gold-soft: rgba(245, 200, 20, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.14);
       --radius: 10px;
+      --radius-sm: 7px;
+      --mono: "JetBrains Mono", ui-monospace, monospace;
+      --sans: "Inter", system-ui, -apple-system, sans-serif;
+      --display: "Chakra Petch", "Inter", sans-serif;
     }
+
     html[data-theme="ouro"] {
+      --bg: #090806;
+      --surface: #11100c;
+      --surface-2: #191710;
+      --surface-3: #221f15;
+      --border: #2b271c;
+      --border-strong: #3d3625;
       --accent: #f5c814;
-      --accent-soft: rgba(245, 200, 20, 0.13);
-      --accent-ink: #171202;
-      --surface: #0e0e0a;
-      --surface-2: #16150f;
+      --accent-soft: rgba(245, 200, 20, 0.14);
+      --accent-ink: #171203;
+      --gold: #00c247;
+      --gold-soft: rgba(0, 194, 71, 0.14);
     }
+
     html[data-theme="claro"] {
-      --bg: #f4f6f5;
+      --bg: #f4f6f4;
       --surface: #ffffff;
-      --surface-2: #eef2ef;
-      --line: rgba(15, 23, 20, 0.10);
-      --line-strong: rgba(15, 23, 20, 0.20);
-      --ink: #111815;
-      --ink-2: #4b5851;
-      --ink-3: #728078;
-      --accent: #009c3b;
-      --accent-soft: rgba(0, 156, 59, 0.10);
+      --surface-2: #f8faf8;
+      --surface-3: #eef2ef;
+      --border: #dce3dd;
+      --border-strong: #c4d0c7;
+      --text: #0f1713;
+      --text-soft: #435249;
+      --text-muted: #6c7c73;
+      --accent: #008f34;
+      --accent-soft: rgba(0, 143, 52, 0.11);
       --accent-ink: #ffffff;
-      --err: #c92a2a;
-      --warn: #b45309;
+      --gold: #b88a00;
+      --gold-soft: rgba(184, 138, 0, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.1);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.12);
     }
 
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: var(--font-ui);
-      font-size: 14px;
-      line-height: 1.55;
-      -webkit-font-smoothing: antialiased;
-    }
-    .flag-hairline {
-      height: 2px;
-      width: 100%;
-      background: linear-gradient(90deg, #009c3b 0%, #f5c814 50%, #1e5ce6 100%);
-    }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 14px; line-height: 1.5; }
+
+    .app { max-width: 1240px; margin: 0 auto; padding: 18px 20px 64px; }
+
+    /* Topbar */
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: var(--surface);
-      border-bottom: 1px solid var(--line);
-      backdrop-filter: blur(12px);
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 12px 16px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); margin-bottom: 14px; flex-wrap: wrap;
     }
-    .topbar-inner {
-      max-width: 1140px;
-      margin: 0 auto;
-      padding: 12px 18px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
     .brand-mark {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      border: 1px solid var(--line-strong);
-      background: linear-gradient(135deg, rgba(0,194,71,0.18), rgba(245,200,20,0.12));
-      display: grid;
-      place-items: center;
-      font-family: var(--font-display);
-      font-weight: 700;
-      color: var(--accent);
-      font-size: 0.92rem;
+      width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center;
+      background: var(--accent-soft); border: 1px solid var(--accent); color: var(--accent);
+      font-family: var(--display); font-weight: 700; font-size: 14px; letter-spacing: 0.06em;
     }
-    .brand-title {
-      font-family: var(--font-display);
-      font-size: 1.08rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      margin: 0;
-      line-height: 1.1;
-    }
-    .brand-sub { font-size: 0.78rem; color: var(--ink-2); margin-top: 2px; }
+    .brand-title { font-family: var(--display); font-weight: 700; font-size: 17px; letter-spacing: 0.04em; margin: 0; }
+    .brand-sub { font-size: 12px; color: var(--text-soft); margin: 0; }
+
     .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 5px 11px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: var(--surface-2);
-      font-size: 0.8rem;
-      color: var(--ink-2);
+      display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-family: var(--mono);
+      padding: 5px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-soft);
     }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); }
-    .dot.ok { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
-    .dot.err { background: var(--err); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+    .dot.offline { background: var(--danger); }
 
-    .wrap { max-width: 1140px; margin: 0 auto; padding: 20px 18px 56px; }
+    select.compact, button.btn, input.inp, textarea.inp {
+      font-family: var(--sans); font-size: 13px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      padding: 8px 11px; outline: none; transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    select.compact { padding: 6px 10px; cursor: pointer; font-size: 12px; }
+    input.inp:focus, textarea.inp:focus, select.compact:focus { border-color: var(--accent); }
+    input.inp, textarea.inp { width: 100%; }
+    textarea.inp { font-family: var(--mono); font-size: 12.5px; resize: vertical; min-height: 92px; }
 
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    button.btn {
+      cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      white-space: nowrap;
+    }
+    button.btn:hover { border-color: var(--border-strong); background: var(--surface-3); }
+    button.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    button.btn.primary:hover { opacity: 0.92; background: var(--accent); }
+    button.btn.ghost { background: transparent; border-color: var(--border); color: var(--text-soft); }
+    button.btn.danger { background: var(--danger-soft); border-color: rgba(239,68,68,0.4); color: var(--danger); }
+    button.btn.sm { padding: 5px 10px; font-size: 12px; }
+    button.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px;
+      padding: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    }
     .tab-btn {
-      background: var(--surface);
-      color: var(--ink-2);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 9px 15px;
-      font-family: var(--font-ui);
-      font-size: 0.87rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.15s ease;
+      background: transparent; color: var(--text-soft); border: 1px solid transparent;
+      padding: 8px 13px; border-radius: var(--radius-sm); cursor: pointer;
+      font-size: 13px; font-weight: 600; font-family: var(--sans); transition: all 0.15s ease;
     }
-    .tab-btn:hover { color: var(--ink); border-color: var(--line-strong); }
-    .tab-btn.active {
-      background: var(--accent);
-      color: var(--accent-ink);
-      border-color: var(--accent);
-    }
-    .tab-pane { display: none; }
-    .tab-pane.active { display: block; }
+    .tab-btn:hover { color: var(--text); background: var(--surface-2); }
+    .tab-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Cards & Grids */
     .card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 18px;
-      margin-bottom: 16px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px 18px; margin-bottom: 16px;
     }
     .card-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
     }
-    .card h2, .card h3 {
-      margin: 0 0 10px;
-      font-family: var(--font-display);
-      font-size: 1rem;
-      letter-spacing: 0.02em;
-    }
-    .card-head h2, .card-head h3 { margin: 0; }
+    .card-title { font-family: var(--display); font-size: 15px; font-weight: 700; margin: 0; letter-spacing: 0.02em; }
+    .card-desc { font-size: 12.5px; color: var(--text-soft); margin: 3px 0 0; }
 
-    .search-row { display: flex; flex-wrap: wrap; gap: 10px; }
-    input[type="text"], input[type="password"], select, textarea {
-      background: var(--surface-2);
-      color: var(--ink);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-family: var(--font-ui);
-      font-size: 0.92rem;
-      outline: none;
-      transition: border-color 0.15s ease;
-    }
-    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-    .grow { flex: 1 1 260px; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .row.nowrap { flex-wrap: nowrap; }
+    .grow { flex: 1 1 220px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 900px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
 
-    button.primary {
-      background: var(--accent);
-      color: var(--accent-ink);
-      border: none;
-      border-radius: 8px;
-      padding: 10px 18px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
+    .blocks-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 880px) { .blocks-grid { grid-template-columns: 1fr; } }
+    .q-block {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px 15px; display: flex; flex-direction: column; gap: 10px;
     }
-    button.primary:hover { filter: brightness(1.06); }
-    button.secondary, a.secondary {
-      background: var(--surface-2);
-      color: var(--ink);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 0.83rem;
-      font-weight: 500;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    button.secondary:hover, a.secondary:hover { border-color: var(--accent); }
-    button.danger {
-      background: rgba(229, 72, 77, 0.12);
-      color: var(--err);
-      border: 1px solid rgba(229, 72, 77, 0.35);
-      border-radius: 7px;
-      padding: 5px 10px;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
+    .q-block-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .q-block-title { font-family: var(--display); font-weight: 700; font-size: 14px; margin: 0; }
+    .q-block-tag { font-family: var(--mono); font-size: 11px; padding: 2px 7px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-soft); }
+    .q-block-out { font-size: 12.5px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; overflow-x: auto; }
+    .q-block-out:empty { display: none; }
 
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    /* Chips & Badges */
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; }
     .chip {
-      background: var(--surface-2);
-      color: var(--ink-2);
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: 4px 11px;
-      font-size: 0.78rem;
-      cursor: pointer;
+      font-size: 11.5px; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text-soft);
+      font-family: var(--sans); font-weight: 500;
     }
-    .chip:hover, .chip.active { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
-    .chip.history { border-style: dashed; }
+    .chip:hover { border-color: var(--accent); color: var(--text); }
+    .chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
 
-    .badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      border: 1px solid var(--line);
-      background: var(--surface-2);
-      color: var(--ink-2);
+      display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600;
+      padding: 3px 8px; border-radius: 999px; font-family: var(--mono);
+      background: var(--surface-3); border: 1px solid var(--border); color: var(--text-soft);
     }
-    .badge.ok { border-color: rgba(0, 194, 71, 0.45); color: var(--accent); background: var(--accent-soft); }
-    .badge.warn { border-color: rgba(245, 200, 20, 0.45); color: var(--gold); }
-    .badge.err { border-color: rgba(229, 72, 77, 0.45); color: var(--err); }
+    .badge.ok { background: var(--accent-soft); border-color: rgba(0, 194, 71, 0.35); color: var(--accent); }
+    .badge.atencao, .badge.warn { background: var(--warn-soft); border-color: rgba(245, 158, 11, 0.35); color: var(--warn); }
+    .badge.critico, .badge.err { background: var(--danger-soft); border-color: rgba(239, 68, 68, 0.35); color: var(--danger); }
+    .badge.gold { background: var(--gold-soft); border-color: rgba(245, 200, 20, 0.35); color: var(--gold); }
 
-    .kv-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
-      gap: 10px;
+    /* KPI / Data Presentation */
+    .kpi {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 11px 13px;
     }
-    .kv {
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 10px 12px;
-    }
-    .kv .k { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-3); font-weight: 600; }
-    .kv .v { margin-top: 3px; font-weight: 600; word-break: break-word; }
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 3px; }
+    .kpi-val { font-family: var(--display); font-size: 19px; font-weight: 700; color: var(--text); word-break: break-word; }
+    .kpi-sub { font-size: 11.5px; color: var(--text-soft); margin-top: 2px; }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
-    .kpi { background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px; padding: 12px; }
-    .kpi .num { font-family: var(--font-display); font-size: 1.4rem; font-weight: 700; color: var(--accent); }
-    .kpi .lbl { font-size: 0.78rem; color: var(--ink-2); }
+    .kv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin-top: 10px; }
+    .kv-item { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px; }
+    .kv-k { font-size: 11px; color: var(--text-muted); }
+    .kv-v { font-size: 13px; font-weight: 500; word-break: break-word; font-family: var(--sans); }
+    .mono { font-family: var(--mono); }
 
-    .score-hero {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 18px;
-      padding: 14px;
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      margin-bottom: 14px;
-    }
-    .score-dial {
-      width: 96px;
-      height: 96px;
-      border-radius: 50%;
-      border: 4px solid var(--accent);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .score-dial.medio { border-color: var(--gold); }
-    .score-dial.baixo { border-color: var(--err); }
-    .score-dial strong { font-family: var(--font-display); font-size: 1.75rem; line-height: 1; }
-    .score-dial span { font-size: 0.72rem; color: var(--ink-2); }
-    .score-bar-track {
-      height: 8px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.08);
-      overflow: hidden;
-      margin-top: 8px;
-    }
-    .score-bar-fill { height: 100%; background: var(--accent); transition: width 0.25s ease; }
+    table.tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+    table.tbl th, table.tbl td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    table.tbl th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); background: var(--surface-2); }
+    table.tbl tr:hover td { background: var(--surface-2); }
 
-    .photo-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 12px;
-      margin-top: 12px;
+    .progress-bar { height: 8px; width: 100%; border-radius: 999px; background: var(--surface-3); overflow: hidden; margin-top: 6px; }
+    .progress-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.3s ease; }
+
+    .alert-line {
+      padding: 8px 12px; border-radius: var(--radius-sm); font-size: 12.5px;
+      display: flex; align-items: center; gap: 8px; border: 1px solid var(--border); background: var(--surface-2);
     }
+    .alert-line.ok { border-color: rgba(0, 194, 71, 0.35); background: var(--accent-soft); }
+    .alert-line.atencao { border-color: rgba(245, 158, 11, 0.4); background: var(--warn-soft); }
+    .alert-line.critico { border-color: rgba(239, 68, 68, 0.45); background: var(--danger-soft); }
+
+    details { margin-top: 10px; }
+    summary { cursor: pointer; font-size: 12px; color: var(--text-soft); font-family: var(--mono); }
+    pre.json {
+      background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 10px; font-family: var(--mono); font-size: 11.5px; overflow-x: auto; max-height: 320px; margin: 8px 0 0;
+    }
+
+    /* Photos gallery */
+    .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin-top: 12px; }
     .photo-card {
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      overflow: hidden; display: flex; flex-direction: column;
     }
-    .photo-card img {
-      width: 100%;
-      height: 155px;
-      object-fit: cover;
-      background: #040605;
-      display: block;
+    .photo-card img { width: 100%; height: 150px; object-fit: cover; background: var(--surface-3); display: block; }
+    .photo-meta { padding: 9px 10px; font-size: 12px; }
+    .photo-title { font-weight: 600; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Sub-tabs (Ferramentas Fiscais) */
+    .subtabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .subpanel { display: none; }
+    .subpanel.active { display: block; }
+
+    .muted { color: var(--text-soft); font-size: 12.5px; }
+    .err-box { padding: 10px 12px; border-radius: var(--radius-sm); background: var(--danger-soft); border: 1px solid rgba(239,68,68,0.4); color: var(--danger); font-size: 12.5px; }
+    .ok-box { padding: 10px 12px; border-radius: var(--radius-sm); background: var(--accent-soft); border: 1px solid rgba(0,194,71,0.4); color: var(--text); font-size: 12.5px; }
+
+    .study-card {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 13px 14px; display: flex; flex-direction: column; gap: 7px;
     }
-    .photo-meta { padding: 10px 12px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
-    .photo-title { font-weight: 600; font-size: 0.85rem; line-height: 1.35; }
-    .photo-sub { font-size: 0.75rem; color: var(--ink-2); }
+    .study-card ul { margin: 4px 0 0 18px; padding: 0; font-size: 12.5px; color: var(--text-soft); }
+    .study-card a { color: var(--accent); text-decoration: none; font-size: 12px; }
+    .study-card a:hover { text-decoration: underline; }
 
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 8px; }
-    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-    th { color: var(--ink-2); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; }
-    code, pre { font-family: var(--font-mono); font-size: 0.82rem; }
-    pre { background: rgba(0, 0, 0, 0.35); border: 1px solid var(--line); border-radius: 8px; padding: 12px; overflow-x: auto; margin: 8px 0 0; }
-    html[data-theme="claro"] pre { background: #eef2ef; }
-
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 0.8rem; color: var(--ink-2); margin-bottom: 4px; font-weight: 500; }
-    .field input, .field textarea, .field select { width: 100%; }
-
-    .notice {
-      background: var(--accent-soft);
-      border: 1px solid rgba(0, 194, 71, 0.32);
-      border-radius: 8px;
-      padding: 10px 13px;
-      font-size: 0.86rem;
-      margin-bottom: 14px;
+    /* Print Mode (Dossiê Executivo PDF) */
+    @media print {
+      html, body { background: #ffffff !important; color: #111111 !important; }
+      .topbar, .tabs, .no-print, #tab-busca, #tab-score, #tab-fotos, #tab-bin, #tab-estudos, #tab-mercado,
+      #card-lote, #card-fiscal { display: none !important; }
+      #tab-empresarial { display: block !important; }
+      .card, .kpi, .kv-item, .alert-line {
+        background: #ffffff !important; color: #111111 !important; border-color: #cccccc !important;
+      }
+      .print-header { display: block !important; border-bottom: 2px solid #008f34; padding-bottom: 8px; margin-bottom: 14px; }
+      details { display: none !important; }
     }
-    .notice.err { background: rgba(229, 72, 77, 0.10); border-color: rgba(229, 72, 77, 0.38); }
-    .muted { color: var(--ink-2); font-size: 0.85rem; }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    details summary { cursor: pointer; color: var(--ink-2); font-size: 0.84rem; margin-top: 12px; }
-    .section-title { margin: 16px 0 8px; font-size: 0.92rem; color: var(--ink-2); font-weight: 600; }
+    .print-header { display: none; }
   </style>
 </head>
 <body>
-  <div class="flag-hairline"></div>
-  <header class="topbar">
-    <div class="topbar-inner">
+  <div class="app">
+    <div class="print-header">
+      <h2 style="margin:0;">CONSULTA BR · Dossiê Empresarial de Due Diligence</h2>
+      <p style="margin:2px 0 0; font-size:12px; color:#444;">Relatório gerado a partir de bases públicas oficiais (Receita Federal, CNPJ.ws, BCB, ViaCEP e DNS/TLS)</p>
+    </div>
+
+    <header class="topbar no-print">
       <div class="brand">
         <div class="brand-mark">BR</div>
         <div>
           <h1 class="brand-title">CONSULTA BR</h1>
-          <div class="brand-sub">Painel Separado por Módulos · Dados Gerais, Score, Fotos, BIN &amp; Estudos</div>
+          <p class="brand-sub">Painel Modular · Central Empresarial, Fiscal & Estudos TI</p>
         </div>
       </div>
       <div class="topbar-right">
-        <div class="status-pill">
+        <span class="status-pill" id="health-pill">
           <span class="dot" id="health-dot"></span>
           <span id="health-text">Conectando...</span>
-        </div>
-        <select id="theme-select" aria-label="Tema visual" style="padding:5px 10px; font-size:0.82rem;">
+        </span>
+        <select class="compact" id="theme-select" aria-label="Tema visual">
           <option value="verde-br">Verde BR</option>
-          <option value="ouro">Ouro</option>
+          <option value="ouro">Ouro & Dark</option>
           <option value="claro">Claro</option>
         </select>
+        <button class="btn ghost sm" id="btn-apikey-toggle" type="button">Chave API</button>
+        <a class="btn ghost sm" href="/api/docs" target="_blank" rel="noopener">OpenAPI</a>
+      </div>
+    </header>
+
+    <div class="card no-print" id="apikey-drawer" style="display:none;">
+      <div class="row">
+        <div class="grow">
+          <label class="muted" for="apikey-input">Header opcional <code>X-API-Key</code> (necessário apenas se você configurou <code>API_KEY</code> no servidor)</label>
+          <input class="inp" id="apikey-input" type="password" placeholder="Cole sua X-API-Key (salva apenas neste navegador)" />
+        </div>
+        <button class="btn primary sm" id="btn-apikey-save" type="button">Salvar Chave</button>
+        <button class="btn ghost sm" id="btn-apikey-clear" type="button">Limpar</button>
       </div>
     </div>
-  </header>
 
-  <main class="wrap">
-    <nav class="tabs" aria-label="Módulos do painel">
-      <button class="tab-btn active" data-tab="busca">Dados Gerais</button>
-      <button class="tab-btn" data-tab="score">Score</button>
-      <button class="tab-btn" data-tab="fotos">Fotos</button>
-      <button class="tab-btn" data-tab="bin">BIN &amp; Estudo</button>
-      <button class="tab-btn" data-tab="estudos">Base de Estudos</button>
-      <button class="tab-btn" data-tab="mercado">Mercado &amp; API</button>
+    <nav class="tabs no-print" role="tablist">
+      <button class="tab-btn active" data-tab="empresarial" type="button">Empresarial</button>
+      <button class="tab-btn" data-tab="busca" type="button">Blocos de Consulta</button>
+      <button class="tab-btn" data-tab="score" type="button">Score</button>
+      <button class="tab-btn" data-tab="fotos" type="button">Fotos</button>
+      <button class="tab-btn" data-tab="bin" type="button">BIN & Estudo</button>
+      <button class="tab-btn" data-tab="estudos" type="button">Base de Estudos</button>
+      <button class="tab-btn" data-tab="mercado" type="button">Mercado & Atualizações</button>
     </nav>
 
-    <!-- ABA 1: DADOS GERAIS -->
-    <section id="tab-busca" class="tab-pane active">
-      <div class="card">
+    <!-- ABA 1: EMPRESARIAL -->
+    <section class="tab-panel active" id="tab-empresarial">
+      <!-- Dossiê CNPJ -->
+      <div class="card" id="card-dossie">
         <div class="card-head">
-          <h2>Dados Gerais (CEP, CNPJ, Bancos, DNS, IP, UF, Wikipedia)</h2>
-          <span class="muted"><code>/</code> foca · <code>Esc</code> limpa</span>
+          <div>
+            <h2 class="card-title">Dossiê CNPJ · Due Diligence & Cadastro Completo</h2>
+            <p class="card-desc">Cruza Receita Federal, Inscrição Estadual (CNPJ.ws/SINTEGRA público), CEP da sede, auditoria de domínio/TLS do e-mail e gera score cadastral imprimível.</p>
+          </div>
+          <div class="row no-print" id="dossie-actions" style="display:none;">
+            <button class="btn ghost sm" id="btn-dossie-print" type="button">Imprimir / PDF</button>
+            <button class="btn ghost sm" id="btn-dossie-json" type="button">Copiar JSON</button>
+            <button class="btn ghost sm" id="btn-dossie-csv" type="button">Baixar CSV</button>
+          </div>
         </div>
-        <form id="search-form" class="search-row">
-          <input type="text" id="q-input" class="grow" placeholder="Digite CEP, CNPJ, banco, domínio, IP, DDD, ano, UF ou termo..." autocomplete="off" />
-          <select id="tipo-select" aria-label="Tipo de consulta">
-            <option value="auto">Auto</option>
-            <option value="cep">CEP</option>
-            <option value="cnpj">CNPJ</option>
-            <option value="banco">Banco</option>
-            <option value="dominio">Domínio / DNS / SSL</option>
-            <option value="ip">IP</option>
-            <option value="ddd">DDD</option>
-            <option value="uf">UF / IBGE</option>
-            <option value="feriados">Feriados</option>
-            <option value="wiki">Wikipedia</option>
-            <option value="geral">Tudo</option>
+        <div class="row no-print">
+          <div class="grow">
+            <input class="inp mono" id="dossie-input" placeholder="Digite o CNPJ (ex: 00.000.000/0001-91)" />
+          </div>
+          <button class="btn primary" id="btn-dossie-run" type="button">Gerar Dossiê</button>
+        </div>
+        <div class="chips no-print" style="margin-top:9px;">
+          <button class="chip dossie-sample" data-cnpj="00000000000191" type="button">Banco do Brasil</button>
+          <button class="chip dossie-sample" data-cnpj="33000167000101" type="button">Petrobras</button>
+          <button class="chip dossie-sample" data-cnpj="60746948000112" type="button">Bradesco</button>
+          <button class="chip dossie-sample" data-cnpj="07526557000100" type="button">Ambev</button>
+        </div>
+        <div id="dossie-out" style="margin-top:14px;"></div>
+      </div>
+
+      <!-- Consulta em Lote CSV -->
+      <div class="card" id="card-lote">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Consulta em Lote CSV / Lista (até 20 itens)</h2>
+            <p class="card-desc">Processe fornecedores, clientes ou infraestruturas de uma vez e exporte para planilha.</p>
+          </div>
+          <button class="btn ghost sm" id="btn-lote-csv" type="button" style="display:none;">Exportar CSV</button>
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <select class="compact" id="lote-tipo">
+            <option value="cnpj">CNPJ (Receita Federal)</option>
+            <option value="cep">CEP (ViaCEP / BrasilAPI)</option>
+            <option value="dominio">Domínio (DNS / TLS / SPF)</option>
+            <option value="banco">Banco (COMPE / ISPB)</option>
           </select>
-          <button type="submit" class="primary">Consultar</button>
-        </form>
-
-        <div class="chips" id="example-chips">
-          <button type="button" class="chip" data-q="01001-000">CEP 01001-000</button>
-          <button type="button" class="chip" data-q="00.000.000/0001-91">CNPJ Banco do Brasil</button>
-          <button type="button" class="chip" data-q="237">Banco 237</button>
-          <button type="button" class="chip" data-q="bb.com.br">DNS/SSL bb.com.br</button>
-          <button type="button" class="chip" data-q="8.8.8.8">IP 8.8.8.8</button>
-          <button type="button" class="chip" data-q="11">DDD 11</button>
-          <button type="button" class="chip" data-q="SP">UF SP</button>
-          <button type="button" class="chip" data-q="2026">Feriados 2026</button>
-          <button type="button" class="chip" data-q="LGPD">Geral LGPD</button>
+          <button class="btn ghost sm" id="btn-lote-sample" type="button">Preencher exemplo</button>
+          <button class="btn primary sm" id="btn-lote-run" type="button">Processar Lote</button>
         </div>
-
-        <div id="history-chips" class="chips" style="display:none;"></div>
+        <textarea class="inp" id="lote-input" placeholder="Cole até 20 itens separados por linha, vírgula ou ponto-e-vírgula..."></textarea>
+        <div id="lote-out" style="margin-top:12px;"></div>
       </div>
 
-      <div id="search-result-area" class="card" style="display:none;"></div>
-    </section>
-
-    <!-- ABA 2: SCORE -->
-    <section id="tab-score" class="tab-pane">
-      <div class="notice">
-        Calcula <strong>Score Técnico e Cadastral Público (0–100)</strong> para Domínio (DNS + TLS + HSTS), CNPJ público (Receita), IP, CEP ou metadados de BIN. Não consulta score privado de CPF/Serasa.
-      </div>
-      <div class="card">
-        <h2>Analisar Score Técnico / Cadastral</h2>
-        <form id="score-form" class="search-row">
-          <input type="text" id="score-input" class="grow" placeholder="Ex: bb.com.br, 00.000.000/0001-91, 8.8.8.8, 01001-000, 516292" autocomplete="off" />
-          <button type="submit" class="primary">Calcular Score</button>
-        </form>
-        <div class="chips" id="score-chips">
-          <button type="button" class="chip" data-s="bb.com.br">Domínio bb.com.br</button>
-          <button type="button" class="chip" data-s="00.000.000/0001-91">CNPJ 00.000.000/0001-91</button>
-          <button type="button" class="chip" data-s="8.8.8.8">IP 8.8.8.8</button>
-          <button type="button" class="chip" data-s="01001-000">CEP 01001-000</button>
-          <button type="button" class="chip" data-s="516292">BIN 516292</button>
-        </div>
-      </div>
-      <div id="score-output" class="card" style="display:none;"></div>
-    </section>
-
-    <!-- ABA 3: FOTOS -->
-    <section id="tab-fotos" class="tab-pane">
-      <div class="notice">
-        Busca apenas <strong>fotos públicas de acervos abertos</strong> (Openverse CC + Wikipedia PT). Não busca fotos privadas ou pessoais.
-      </div>
-      <div class="card">
-        <h2>Buscar Fotos Públicas</h2>
-        <form id="fotos-form" class="search-row">
-          <input type="text" id="fotos-input" class="grow" placeholder="Ex: Brasilia, Banco do Brasil, Servidor datacenter, Sao Paulo..." autocomplete="off" />
-          <select id="fotos-limit" aria-label="Quantidade de fotos">
-            <option value="8">8 fotos</option>
-            <option value="12" selected>12 fotos</option>
-            <option value="16">16 fotos</option>
-          </select>
-          <button type="submit" class="primary">Buscar Fotos</button>
-        </form>
-        <div class="chips" id="fotos-chips">
-          <button type="button" class="chip" data-f="Brasilia">Brasília</button>
-          <button type="button" class="chip" data-f="Banco do Brasil">Banco do Brasil</button>
-          <button type="button" class="chip" data-f="Server datacenter">Servidor / Datacenter</button>
-          <button type="button" class="chip" data-f="Cybersecurity">Segurança Cibernética</button>
-          <button type="button" class="chip" data-f="Sao Paulo">São Paulo</button>
-        </div>
-      </div>
-      <div id="fotos-output" class="card" style="display:none;"></div>
-    </section>
-
-    <!-- ABA 4: BIN & ESTUDO -->
-    <section id="tab-bin" class="tab-pane">
-      <div class="notice">
-        Consulta apenas <strong>metadados públicos de BIN</strong> (catálogo BR + base global pública) e cálculo matemático <strong>Luhn</strong> em número de teste. Pedidos com <code>live</code>, <code>fail</code>, <code>cvv</code> ou <code>gateway</code> são bloqueados.
-      </div>
-      <div class="grid-2">
-        <div class="card">
-          <h3>Consultar BIN &amp; Consistência</h3>
-          <form id="bin-flow-form">
-            <div class="field">
-              <label for="bin-input">BIN (6 a 8 dígitos)</label>
-              <input type="text" id="bin-input" placeholder="Ex: 516292, 553636, 431144" />
-            </div>
-            <div class="field">
-              <label for="claimed-bank">Banco esperado (opcional)</label>
-              <input type="text" id="claimed-bank" placeholder="Ex: Nubank, Itau, Bradesco" />
-            </div>
-            <div class="grid-2" style="gap:10px;">
-              <div class="field">
-                <label for="claimed-scheme">Bandeira (opcional)</label>
-                <input type="text" id="claimed-scheme" placeholder="Ex: Mastercard, Visa, Elo" />
-              </div>
-              <div class="field">
-                <label for="claimed-level">Nível (opcional)</label>
-                <input type="text" id="claimed-level" placeholder="Ex: Gold, Black, Classic" />
-              </div>
-            </div>
-            <div class="field">
-              <label for="test-pan">Número de teste Luhn (opcional, 13–19 dígitos)</label>
-              <input type="text" id="test-pan" placeholder="Ex: 4111111111111111" />
-            </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="submit" class="primary">Validar Fluxo</button>
-              <button type="button" class="secondary" id="bin-lookup-only-btn">Só consultar BIN</button>
-              <button type="button" class="secondary" id="bin-demo-btn">Exemplo Nubank</button>
-            </div>
-          </form>
-          <div id="bin-flow-output" style="margin-top:14px;"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <h3>Catálogo BR de Estudo</h3>
-            <button type="button" class="secondary" id="bin-refresh-btn">Atualizar</button>
+      <!-- Ferramentas Fiscais & Financeiras -->
+      <div class="card" id="card-fiscal">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Ferramentas Fiscais & Financeiras (NF-e · Boleto · PIX EMV · CPF/CNPJ)</h2>
+            <p class="card-desc">Validação matemática oficial brasileira no servidor, sem expor dados a terceiros.</p>
           </div>
-          <input type="text" id="bin-filter-input" style="width:100%; margin-bottom:10px;" placeholder="Filtrar por banco, bandeira, nível ou BIN..." />
-          <div id="bin-catalog-table" style="max-height:480px; overflow:auto;"></div>
         </div>
-      </div>
-    </section>
-
-    <!-- ABA 5: BASE DE ESTUDOS -->
-    <section id="tab-estudos" class="tab-pane">
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-head">
-            <h2>Base de Estudos TI &amp; Bancos</h2>
-            <span class="badge ok" id="estudos-count-badge">0 temas</span>
-          </div>
-          <div class="search-row" style="margin-bottom:10px;">
-            <input type="text" id="local-filter-input" class="grow" placeholder="Buscar por assunto (ex: lgpd, tcp, tls, acid, pix, docker)..." />
-            <button type="button" class="secondary" id="local-refresh-btn">Buscar</button>
-          </div>
-          <div class="chips" id="cat-chips" style="margin-bottom:12px;">
-            <button type="button" class="chip active" data-cat="">Todas</button>
-            <button type="button" class="chip" data-cat="Redes">Redes</button>
-            <button type="button" class="chip" data-cat="Seguranca">Segurança</button>
-            <button type="button" class="chip" data-cat="Desenvolvimento Web">APIs &amp; Web</button>
-            <button type="button" class="chip" data-cat="Banco de Dados">Banco de Dados</button>
-            <button type="button" class="chip" data-cat="Mercado Bancario">Bancos / SFN</button>
-            <button type="button" class="chip" data-cat="Legislacao">LGPD</button>
-            <button type="button" class="chip" data-cat="Infra">Infra / Linux / Docker</button>
-          </div>
-          <div id="local-list" style="max-height:520px; overflow:auto;"></div>
+        <div class="subtabs">
+          <button class="chip active fiscal-tab" data-fiscal="nfe" type="button">Chave NF-e (44 dígitos)</button>
+          <button class="chip fiscal-tab" data-fiscal="boleto" type="button">Boleto FEBRABAN (47 dígitos)</button>
+          <button class="chip fiscal-tab" data-fiscal="pix" type="button">Gerador PIX Estático (CRC16)</button>
+          <button class="chip fiscal-tab" data-fiscal="doc" type="button">Validador CPF / CNPJ</button>
         </div>
 
-        <div class="card">
-          <h3>Adicionar Nova Anotação de Estudo</h3>
-          <form id="local-create-form">
-            <div class="field">
-              <label for="rec-titulo">Título *</label>
-              <input type="text" id="rec-titulo" placeholder="Ex: Diferença entre TLS 1.2 e TLS 1.3" required />
+        <div class="subpanel active" id="fiscal-nfe">
+          <div class="row">
+            <div class="grow">
+              <input class="inp mono" id="nfe-input" placeholder="Cole a chave de acesso da NF-e / NFC-e (44 dígitos)" />
             </div>
-            <div class="field">
-              <label for="rec-categoria">Categoria</label>
-              <select id="rec-categoria">
-                <option value="Redes">Redes</option>
-                <option value="Seguranca">Segurança</option>
-                <option value="Desenvolvimento Web">Desenvolvimento Web</option>
-                <option value="Banco de Dados">Banco de Dados</option>
-                <option value="Mercado Bancario">Mercado Bancário</option>
-                <option value="Legislacao e Governanca">Legislação e Governança</option>
-                <option value="Infra e Governanca">Infra e Governança</option>
-                <option value="Geral">Geral</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="rec-tags">Tags (separadas por vírgula)</label>
-              <input type="text" id="rec-tags" placeholder="Ex: redes, seguranca, tls" />
-            </div>
-            <div class="field">
-              <label for="rec-conteudo">Conteúdo *</label>
-              <textarea id="rec-conteudo" rows="5" placeholder="Resumo objetivo com pontos que caem em prova..." required></textarea>
-            </div>
-            <button type="submit" class="primary">Salvar na Base de Estudos</button>
-          </form>
-          <div id="local-create-msg" class="muted" style="margin-top:8px;"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ABA 6: MERCADO & API -->
-    <section id="tab-mercado" class="tab-pane">
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-head">
-            <h3>Câmbio &amp; Taxas BCB</h3>
-            <button type="button" class="secondary" id="mercado-refresh-btn">Atualizar</button>
+            <button class="btn ghost sm" id="btn-nfe-sample" type="button">Gerar Chave Exemplo</button>
+            <button class="btn primary sm" id="btn-nfe-run" type="button">Decodificar NF-e</button>
           </div>
-          <div id="cambio-cards" class="kv-grid"><p class="muted">Carregando...</p></div>
-          <div class="section-title">Taxas Oficiais</div>
-          <div id="taxas-cards" class="kv-grid"><p class="muted">Carregando...</p></div>
+          <div id="nfe-out" style="margin-top:10px;"></div>
         </div>
 
-        <div class="card">
-          <h3>Explorador Rápido (NCM &amp; FIPE)</h3>
-          <form id="ncm-form" class="search-row" style="margin-bottom:12px;">
-            <input type="text" id="ncm-input" class="grow" placeholder="Buscar NCM (ex: computador, celular, 84713019)" />
-            <button type="submit" class="secondary">Buscar NCM</button>
-          </form>
-          <form id="fipe-form" class="search-row" style="margin-bottom:12px;">
-            <select id="fipe-tipo" aria-label="Tipo FIPE">
-              <option value="carros">Carros</option>
-              <option value="motos">Motos</option>
-              <option value="caminhoes">Caminhões</option>
+        <div class="subpanel" id="fiscal-boleto">
+          <div class="row">
+            <div class="grow">
+              <input class="inp mono" id="boleto-input" placeholder="Cole a linha digitável do boleto bancário (47 dígitos)" />
+            </div>
+            <button class="btn ghost sm" id="btn-boleto-sample" type="button">Gerar Linha Exemplo</button>
+            <button class="btn primary sm" id="btn-boleto-run" type="button">Validar Boleto</button>
+          </div>
+          <div id="boleto-out" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="subpanel" id="fiscal-pix">
+          <div class="grid-4" style="margin-bottom:10px;">
+            <div>
+              <label class="muted">Chave PIX</label>
+              <input class="inp mono" id="pix-chave" placeholder="email, CNPJ, telefone ou EVP" />
+            </div>
+            <div>
+              <label class="muted">Recebedor (até 25 chars)</label>
+              <input class="inp" id="pix-nome" placeholder="Nome Empresa" />
+            </div>
+            <div>
+              <label class="muted">Cidade (até 15 chars)</label>
+              <input class="inp" id="pix-cidade" value="SAO PAULO" />
+            </div>
+            <div>
+              <label class="muted">Valor R$ (opcional)</label>
+              <input class="inp mono" id="pix-valor" placeholder="149.90" />
+            </div>
+          </div>
+          <div class="row">
+            <div class="grow">
+              <input class="inp mono" id="pix-txid" placeholder="TXID (opcional, ex: PEDIDO001)" value="***" />
+            </div>
+            <button class="btn primary sm" id="btn-pix-run" type="button">Gerar Código PIX Copia e Cola</button>
+          </div>
+          <div id="pix-out" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="subpanel" id="fiscal-doc">
+          <div class="row">
+            <select class="compact" id="doc-tipo">
+              <option value="cpf">CPF (11 dígitos)</option>
+              <option value="cnpj">CNPJ (14 dígitos)</option>
             </select>
-            <input type="text" id="fipe-codigo" class="grow" placeholder="Código FIPE (ex: 001004-9)" />
-            <button type="submit" class="secondary">FIPE</button>
-          </form>
-          <div id="mercado-extra-out" style="max-height:280px; overflow:auto;"></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <h3>Saúde das Fontes Externas</h3>
-          <button type="button" class="secondary" id="fontes-refresh-btn">Testar fontes</button>
-        </div>
-        <div id="fontes-table"><p class="muted">Aguardando...</p></div>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <h3>Métricas da API &amp; OpenAPI</h3>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="secondary" id="stats-refresh-btn">Atualizar métricas</button>
-            <a class="secondary" href="/api/docs" target="_blank">OpenAPI JSON (/api/docs)</a>
+            <div class="grow">
+              <input class="inp mono" id="doc-input" placeholder="Digite o CPF ou CNPJ para validar módulo-11" />
+            </div>
+            <button class="btn primary sm" id="btn-doc-run" type="button">Validar Documento</button>
           </div>
+          <div id="doc-out" style="margin-top:10px;"></div>
         </div>
-        <div id="stats-kpis" class="kpi-grid"></div>
-        <div class="search-row" style="margin-bottom:12px;">
-          <input type="password" id="api-key-input" class="grow" placeholder="Opcional: X-API-Key (se configurada no servidor)" />
-          <button type="button" class="secondary" id="save-api-key-btn">Aplicar chave</button>
-        </div>
-        <div id="stats-recent"></div>
       </div>
     </section>
-  </main>
+
+    <!-- ABA 2: BLOCOS DE CONSULTA (10 BLOCOS INDEPENDENTES) -->
+    <section class="tab-panel" id="tab-busca">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Blocos de Consulta Separados (10 Módulos Independentes)</h2>
+            <p class="card-desc">Cada consulta tem seu próprio bloco dedicado para evitar mistura de resultados. Use o exemplo rápido ou digite seu alvo.</p>
+          </div>
+        </div>
+        <div class="blocks-grid">
+          <div class="q-block" id="block-cep" data-block="cep">
+            <div class="q-block-head">
+              <h3 class="q-block-title">1. CEP & Endereço</h3>
+              <span class="q-block-tag">/api/cep/:cep</span>
+            </div>
+            <div class="row">
+              <input class="inp mono grow" placeholder="01001-000" />
+              <button class="btn ghost sm block-sample" data-sample="01001-000" type="button">Exemplo</button>
+              <button class="btn primary sm block-run" type="button">Consultar</button>
+            </div>
+            <div class="q-block-out" id="block-cep-out"></div>
+          </div>
+
+          <div class="q-block" id="block-cnpj" data-block="cnpj">
+            <div class="q-block-head">
+              <h3 class="q-block-title">2. CNPJ + Inscrição Estadual</h3>
+              <span class="q-block-tag">/api/cnpj/:cnpj</span>
+            </div>
+            <div class="row">
+              <input class="inp mono grow" placeholder="00.000.000/0001-91" />
+              <button class="btn ghost sm block-sample" data-sample="00000000000191" type="button">Exemplo</button>
+              <button class="btn primary sm block-run" type="button">Consultar</button>
+            </div>
+            <div class="q-block-out" id="block-cnpj-out"></div>
+          </div>
+
+          <div class="q-block" id="block-bancos" data-block="bancos">
+            <div class="q-block-head">
+              <h3 class="q-block-title">3. Bancos BR (COMPE / ISPB)</h3>
+              <span class="q-block-tag">/api/bancos/:codigo</span>
+            </div>
+            <div class="row">
+              <input class="inp mono grow" placeholder="237, 001, 260 ou nome (Nubank)" />
+              <button class="btn ghost sm block-sample" data-sample="237" type="button">Exemplo</button>
+              <button class="btn primary sm block-run" type="button">Consultar</button>
+            </div>
+            <div class="q-block-out" id="block-bancos-out"></div>
+          </div>
+
+          <div class="q-block" id="block-dns" data-block="dns">
+            <div class="q-block-head">
+              <h3 class="q-block-title">4. Domínio, DNS & Certificado SSL</h3>
+              <span class="q-block-tag">/api/dns/:dominio</span>
+            </div>
+            <div class="row">
+              <input class="inp mono grow" placeholder="bb.com.br" />
+              <button class="btn ghost sm block-sample" data-sample="bb.com.br" type="button">Exemplo</button>
+              <button class="btn primary sm block-run" type="button">Consultar</button>
+            </div>
+            <div class="q-block-out" id="block-dns-out"></div>
+          </div>
+
+          <div class="q-block" id="block-ip" data-block="ip">
+            <div class="q-block-head">
+              <h3 class="q-block-title">5. IP Público, Geo & ASN</h3>
+              <span class="q-block-tag">/api/ip/:ip</span>
+            </div>
+            <div class="row">
+              <input class="inp mono grow" placeholder="8.8.8.8" />
+              <button class="btn ghost sm block-sample" data-sample="8.8.8.8" type="button">Exemplo</button>
+              <button class="btn primary sm block-run" type="button">Consultar</button>
+            </div>
+            <div class="q-block-out" id="block-ip-out"></div>
+          </div>
+
+          <div class="q-block" id="block-ddd" data-block="ddd">
+            <div class="q-block-head">
+              <h3 class="q-block-title">6. DDD & Municípios</h3>
+              <span class="q-block-tag">/api/ddd/:ddd</span>
+            </div>
+            <div class="row">
+              <input class="inp mono grow" placeholder="11" />
+              <button class="btn ghost sm block-sample" data-sample="11" type="button">Exemplo</button>
+              <button class="btn primary sm block-run" type="button">Consultar</button>
+            </div>
+            <div class="q-block-out" id="block-ddd-out"></div>
+          </div>
+
+          <div class="q-block" id="block-uf" data-block="uf">
+            <div class="q-block-head">
+              <h3 class="q-block-title">7. Estado (UF) & Cidades IBGE</h3>
+              <span class="q-block-tag">/api/uf/:sigla</span>
+            </div>
+            <div class="row">
+              <input class="inp mono grow" placeholder="SP, RJ, MG..." />
+              <button class="btn ghost sm block-sample" data-sample="SP" type="button">Exemplo</button>
+              <button class="btn primary sm block-run" type="button">Consultar</button>
+            </div>
+            <div class="q-block-out" id="block-uf-out"></div>
+          </div>
+
+          <div class="q-block" id="block-feriados" data-block="feriados">
+            <div class="q-block-head">
+              <h3 class="q-block-title">8. Feriados Nacionais</h3>
+              <span class="q-block-tag">/api/feriados/:ano</span>
+            </div>
+            <div class="row">
+              <input class="inp mono grow" placeholder="2026" />
+              <button class="btn ghost sm block-sample" data-sample="2026" type="button">Exemplo</button>
+              <button class="btn primary sm block-run" type="button">Consultar</button>
+            </div>
+            <div class="q-block-out" id="block-feriados-out"></div>
+          </div>
+
+          <div class="q-block" id="block-geral" data-block="geral">
+            <div class="q-block-head">
+              <h3 class="q-block-title">9. Busca Unificada / Wikipedia / Estudos</h3>
+              <span class="q-block-tag">/api/buscar</span>
+            </div>
+            <div class="row">
+              <input class="inp grow" placeholder="LGPD, PIX, CNPJ, Zero Trust..." />
+              <button class="btn ghost sm block-sample" data-sample="LGPD" type="button">Exemplo</button>
+              <button class="btn primary sm block-run" type="button">Consultar</button>
+            </div>
+            <div class="q-block-out" id="block-geral-out"></div>
+          </div>
+
+          <div class="q-block" id="block-ncmfipe" data-block="ncmfipe">
+            <div class="q-block-head">
+              <h3 class="q-block-title">10. NCM Fiscal & Tabela FIPE</h3>
+              <span class="q-block-tag">/api/ncm · /api/fipe</span>
+            </div>
+            <div class="row">
+              <select class="compact" id="ncmfipe-mode">
+                <option value="ncm">NCM (código/descrição)</option>
+                <option value="fipe-marcas">FIPE Marcas (carros/motos)</option>
+                <option value="fipe-preco">FIPE Código (ex: 001004-9)</option>
+              </select>
+              <input class="inp mono grow" placeholder="notebook, 8471, carros ou 001004-9" />
+              <button class="btn ghost sm block-sample" data-sample="notebook" type="button">Exemplo</button>
+              <button class="btn primary sm block-run" type="button">Consultar</button>
+            </div>
+            <div class="q-block-out" id="block-ncmfipe-out"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 3: SCORE -->
+    <section class="tab-panel" id="tab-score">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Score Técnico & Cadastral (0 a 100)</h2>
+            <p class="card-desc">Avalia maturidade técnica de domínios (DNS, MX, SPF, DMARC, SSL) e integridade cadastral pública de CNPJ, IP ou CEP. Não realiza análise de crédito.</p>
+          </div>
+        </div>
+        <div class="row">
+          <div class="grow">
+            <input class="inp mono" id="score-input" placeholder="Digite domínio, CNPJ, IP ou CEP..." />
+          </div>
+          <button class="btn primary" id="btn-score-run" type="button">Calcular Score</button>
+        </div>
+        <div class="chips" style="margin-top:9px;">
+          <button class="chip score-sample" data-q="bb.com.br" type="button">Domínio bb.com.br</button>
+          <button class="chip score-sample" data-q="00000000000191" type="button">CNPJ Banco do Brasil</button>
+          <button class="chip score-sample" data-q="01001-000" type="button">CEP 01001-000</button>
+        </div>
+        <div id="score-out" style="margin-top:14px;"></div>
+      </div>
+    </section>
+
+    <!-- ABA 4: FOTOS PÚBLICAS -->
+    <section class="tab-panel" id="tab-fotos">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Galeria de Fotos Públicas (Openverse + Wikipedia PT)</h2>
+            <p class="card-desc">Acervo aberto com atribuição e licença para uso em apresentações, relatórios e estudos.</p>
+          </div>
+        </div>
+        <div class="row">
+          <div class="grow">
+            <input class="inp" id="fotos-input" placeholder="Busque imagens públicas (ex: Brasilia, servidor, logistica)..." />
+          </div>
+          <button class="btn primary" id="btn-fotos-run" type="button">Buscar Fotos</button>
+        </div>
+        <div class="chips" style="margin-top:9px;">
+          <button class="chip fotos-sample" data-q="Brasilia" type="button">Brasília</button>
+          <button class="chip fotos-sample" data-q="Recife" type="button">Recife</button>
+          <button class="chip fotos-sample" data-q="Data center" type="button">Data center</button>
+        </div>
+        <div id="fotos-out"></div>
+      </div>
+    </section>
+
+    <!-- ABA 5: BIN & ESTUDO -->
+    <section class="tab-panel" id="tab-bin">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Consulta BIN Pública & Catálogo BR</h2>
+              <p class="card-desc">Metadados públicos (bandeira, emissor e tipo) apenas para fins cadastrais e de estudo.</p>
+            </div>
+          </div>
+          <div class="row">
+            <div class="grow">
+              <input class="inp mono" id="bin-input" placeholder="Digite 6 a 8 dígitos (ex: 400000, 636297)" />
+            </div>
+            <button class="btn primary sm" id="btn-bin-run" type="button">Consultar BIN</button>
+          </div>
+          <div class="chips" style="margin-top:9px;">
+            <button class="chip bin-sample" data-bin="400000" type="button">400000</button>
+            <button class="chip bin-sample" data-bin="411111" type="button">411111</button>
+            <button class="chip bin-sample" data-bin="512345" type="button">512345</button>
+            <button class="chip bin-sample" data-bin="636297" type="button">636297 Elo</button>
+          </div>
+          <div id="bin-out" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Validador Estrutural Luhn (Módulo-10 Acadêmico)</h2>
+              <p class="card-desc">Verifica apenas dígito verificador matemático ISO/IEC 7812 e faixa de esquema. Sem verificação de saldo ou cobrança.</p>
+            </div>
+          </div>
+          <div class="row">
+            <div class="grow">
+              <input class="inp mono" id="luhn-input" placeholder="Sequência numérica (13 a 19 dígitos)" />
+            </div>
+            <button class="btn primary sm" id="btn-luhn-run" type="button">Validar Luhn</button>
+          </div>
+          <div id="luhn-out" style="margin-top:12px;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Catálogo Público BIN BR (Referência)</h2>
+            <p class="card-desc">Filtre por bandeira, emissor ou prefixo.</p>
+          </div>
+          <input class="inp mono" id="bins-filter" style="max-width:260px;" placeholder="Filtrar catálogo (Elo, Itaú, Visa...)" />
+        </div>
+        <div id="bins-catalog"></div>
+      </div>
+    </section>
+
+    <!-- ABA 6: BASE DE ESTUDOS -->
+    <section class="tab-panel" id="tab-estudos">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Base de Estudos · TI, Compliance Empresarial & Fiscal (26+ Guias)</h2>
+            <p class="card-desc">Pesquisa com ranking de relevância para estudo de concursos, arquitetura e gestão empresarial.</p>
+          </div>
+          <button class="btn ghost sm" id="btn-estudos-export" type="button">Exportar JSON</button>
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <div class="grow">
+            <input class="inp" id="estudos-q" placeholder="Filtrar por termo (LGPD, Simples, Due Diligence, Docker, Zero Trust...)" />
+          </div>
+          <button class="btn primary sm" id="btn-estudos-run" type="button">Filtrar</button>
+        </div>
+        <div class="chips" id="estudos-cats" style="margin-bottom:12px;">
+          <button class="chip active" data-cat="" type="button">Todas</button>
+          <button class="chip" data-cat="Gestao Empresarial" type="button">Gestão Empresarial</button>
+          <button class="chip" data-cat="Fiscal e Tributario" type="button">Fiscal & Tributário</button>
+          <button class="chip" data-cat="Compliance Empresarial" type="button">Compliance</button>
+          <button class="chip" data-cat="Financeiro Empresarial" type="button">Financeiro</button>
+          <button class="chip" data-cat="Seguranca" type="button">Segurança</button>
+          <button class="chip" data-cat="Redes" type="button">Redes</button>
+          <button class="chip" data-cat="Banco de Dados" type="button">Banco de Dados</button>
+          <button class="chip" data-cat="Desenvolvimento Web" type="button">Dev Web</button>
+          <button class="chip" data-cat="Mercado Bancario" type="button">Mercado Bancário</button>
+          <button class="chip" data-cat="Legislacao e Governanca" type="button">LGPD & Leis</button>
+          <button class="chip" data-cat="Infra e Governanca" type="button">Infra & Cloud</button>
+        </div>
+        <div id="estudos-list" class="grid-2"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Adicionar Novo Guia à Base Local</h2>
+            <p class="card-desc">Salve anotações próprias diretamente no repositório da API.</p>
+          </div>
+        </div>
+        <div class="grid-3" style="margin-bottom:10px;">
+          <input class="inp" id="add-titulo" placeholder="Título do guia" />
+          <input class="inp" id="add-cat" placeholder="Categoria (ex: Gestao Empresarial, Seguranca)" />
+          <input class="inp" id="add-tags" placeholder="Tags separadas por vírgula (ex: pix, nfe, bcb)" />
+        </div>
+        <div class="row">
+          <input class="inp grow" id="add-conteudo" placeholder="Conteúdo / resumo técnico completo do guia..." />
+          <button class="btn primary sm" id="btn-estudos-add" type="button">Salvar Guia</button>
+        </div>
+        <div id="estudos-add-msg" style="margin-top:8px;"></div>
+      </div>
+    </section>
+
+    <!-- ABA 7: MERCADO & ATUALIZAÇÕES -->
+    <section class="tab-panel" id="tab-mercado">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Indicadores Oficiais · Banco Central do Brasil (SGS)</h2>
+            <p class="card-desc">Séries históricas oficiais consultadas diretamente no BCB: Taxa Selic Meta, IPCA, IGP-M e Dólar PTAX.</p>
+          </div>
+          <button class="btn ghost sm" id="btn-bcb-refresh" type="button">Atualizar BCB</button>
+        </div>
+        <div id="bcb-out"><p class="muted">Carregando séries oficiais do Banco Central...</p></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Câmbio em Tempo Real & Conversor</h2>
+              <p class="card-desc">Cotações AwesomeAPI (USD, EUR, GBP, ARS, BTC -> BRL).</p>
+            </div>
+            <button class="btn ghost sm" id="btn-cambio-refresh" type="button">Atualizar</button>
+          </div>
+          <div id="cambio-out"></div>
+          <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
+            <div class="row">
+              <input class="inp mono" id="calc-valor" style="max-width:140px;" value="1000" placeholder="Valor" />
+              <select class="compact" id="calc-moeda">
+                <option value="USD">USD -> BRL</option>
+                <option value="EUR">EUR -> BRL</option>
+                <option value="GBP">GBP -> BRL</option>
+                <option value="BTC">BTC -> BRL</option>
+              </select>
+              <button class="btn primary sm" id="btn-calc-run" type="button">Converter</button>
+            </div>
+            <div id="calc-out" style="margin-top:8px;"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Central de Atualizações & Sincronização</h2>
+              <p class="card-desc">Atualize caches locais de bancos COMPE, BCB SGS, câmbio e saúde das fontes.</p>
+            </div>
+            <button class="btn primary sm" id="btn-sync-now" type="button">Sincronizar Bases Oficiais Agora</button>
+          </div>
+          <div id="updates-out"><p class="muted">Carregando status das bases...</p></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Saúde das Fontes Externas</h2>
+              <p class="card-desc">Monitoramento em tempo real dos provedores públicos.</p>
+            </div>
+            <button class="btn ghost sm" id="btn-fontes-refresh" type="button">Testar Fontes</button>
+          </div>
+          <div id="fontes-out"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Telemetria do Servidor & OpenAPI</h2>
+              <p class="card-desc">Uso de cache em memória, latência e especificação JSON.</p>
+            </div>
+            <button class="btn ghost sm" id="btn-stats-refresh" type="button">Atualizar</button>
+          </div>
+          <div id="stats-out"></div>
+        </div>
+      </div>
+    </section>
+  </div>
 
   <script>
-    const esc = (v) =>
-      String(v ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+    const state = {
+      dossieData: null,
+      loteData: null,
+      estudosData: [],
+      cambioRates: {},
+      binsCache: []
+    };
 
-    const fmtMoney = (v) =>
-      v === null || v === undefined || v === ""
-        ? "-"
-        : Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const $ = (s, root = document) => root.querySelector(s);
+    const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 
-    let activeApiKey = sessionStorage.getItem("api_consulta_key") || "";
-    let activeStudyCategory = "";
-
-    const savedTheme = localStorage.getItem("consulta_theme") || "verde-br";
-    document.documentElement.setAttribute("data-theme", savedTheme);
-    const themeSel = document.getElementById("theme-select");
-    themeSel.value = savedTheme;
-    themeSel.addEventListener("change", () => {
-      document.documentElement.setAttribute("data-theme", themeSel.value);
-      localStorage.setItem("consulta_theme", themeSel.value);
-    });
-
-    async function apiFetch(path, options = {}) {
-      const headers = { ...(options.headers || {}) };
-      if (activeApiKey) headers["X-API-Key"] = activeApiKey;
-      const res = await fetch(path, { ...options, headers });
-      const data = await res.json().catch(() => ({ ok: false, erro: "Resposta invalida." }));
-      return { status: res.status, data };
+    function esc(v) {
+      return String(v ?? "").replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      }[ch]));
     }
 
-    // Tabs
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
-        btn.classList.add("active");
-        const target = document.getElementById("tab-" + btn.dataset.tab);
-        if (target) target.classList.add("active");
-        if (btn.dataset.tab === "bin") loadBinCatalog();
-        if (btn.dataset.tab === "estudos") loadLocalRecords();
-        if (btn.dataset.tab === "mercado") { loadMercado(); loadFontes(); loadStats(); }
+    function fmtBRL(v) {
+      const n = Number(v);
+      if (!Number.isFinite(n)) return String(v ?? "—");
+      return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function getHeaders(extra = {}) {
+      const headers = { ...extra };
+      const key = localStorage.getItem("consulta_br_apikey") || "";
+      if (key) headers["X-API-Key"] = key;
+      return headers;
+    }
+
+    async function apiFetch(url, opts = {}) {
+      const res = await fetch(url, {
+        ...opts,
+        headers: getHeaders(opts.headers || {})
       });
-    });
-
-    document.addEventListener("keydown", (e) => {
-      const tag = document.activeElement?.tagName;
-      if (e.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA") {
-        e.preventDefault();
-        document.querySelector('[data-tab="busca"]').click();
-        document.getElementById("q-input").focus();
-      } else if (e.key === "Escape" && document.activeElement === document.getElementById("q-input")) {
-        document.getElementById("q-input").value = "";
+      const text = await res.text();
+      let data = {};
+      try { data = text ? JSON.parse(text) : {}; } catch { data = { erro: text || "Resposta inválida" }; }
+      if (!res.ok) {
+        const msg = data.erro || data.mensagem || `HTTP ${res.status}`;
+        throw new Error(msg);
       }
-    });
-
-    function getHistory() {
-      try { return JSON.parse(localStorage.getItem("consulta_history") || "[]"); }
-      catch { return []; }
-    }
-    function pushHistory(q) {
-      const list = [q, ...getHistory().filter((x) => x !== q)].slice(0, 6);
-      localStorage.setItem("consulta_history", JSON.stringify(list));
-      renderHistory();
-    }
-    function renderHistory() {
-      const box = document.getElementById("history-chips");
-      const list = getHistory();
-      if (!list.length) { box.style.display = "none"; return; }
-      box.style.display = "flex";
-      box.innerHTML = `<span class="muted" style="font-size:0.76rem;align-self:center;">Recentes:</span>` +
-        list.map((q) => `<button type="button" class="chip history" data-q="${esc(q)}">${esc(q)}</button>`).join("");
-    }
-    document.getElementById("history-chips").addEventListener("click", (e) => {
-      const chip = e.target.closest(".chip");
-      if (!chip) return;
-      document.getElementById("q-input").value = chip.dataset.q;
-      document.getElementById("tipo-select").value = "auto";
-      runSearch(chip.dataset.q, "auto");
-    });
-
-    async function checkHealth() {
-      const dot = document.getElementById("health-dot");
-      const text = document.getElementById("health-text");
-      try {
-        const { status, data } = await apiFetch("/health");
-        if (status === 200 && data.ok) {
-          dot.className = "dot ok";
-          text.textContent = `Online · v${data.versao || "2.1.0"}`;
-        } else {
-          dot.className = "dot err";
-          text.textContent = "Instável";
-        }
-      } catch {
-        dot.className = "dot err";
-        text.textContent = "Offline";
-      }
+      return data;
     }
 
-    function renderKv(pairs) {
-      return `<div class="kv-grid">${pairs
-        .filter(([, v]) => v !== undefined && v !== null && v !== "")
-        .map(([k, v]) => `<div class="kv"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`)
-        .join("")}</div>`;
+    function loadingHtml(msg = "Consultando fontes oficiais...") {
+      return `<div class="muted">${esc(msg)}</div>`;
     }
 
-    function renderStructured(tipo, r) {
-      if (!r) return "";
-      if (tipo === "cep") {
-        const mapHtml = r.mapa_url
-          ? `<p style="margin-top:10px;"><a href="${esc(r.mapa_url)}" target="_blank">Abrir coordenadas no Google Maps</a></p>`
-          : "";
-        return renderKv([
-          ["CEP", r.cep],
-          ["Logradouro", r.logradouro],
-          ["Bairro", r.bairro],
-          ["Cidade / UF", `${r.cidade} - ${r.uf}`],
-          ["IBGE", r.ibge],
-          ["DDD", r.ddd],
-          ["Fonte", r.fonte],
-        ]) + mapHtml;
-      }
-      if (tipo === "cnpj") {
-        const end = r.endereco || {};
-        let html = renderKv([
-          ["CNPJ", r.cnpj],
-          ["Razão Social", r.razao_social],
-          ["Nome Fantasia", r.nome_fantasia || "-"],
-          ["Situação", `${r.situacao} (${r.data_situacao || "-"})`],
-          ["Abertura", r.data_inicio],
-          ["Capital Social", fmtMoney(r.capital_social)],
-          ["Porte", r.porte],
-          ["Natureza Jurídica", r.natureza_juridica],
-          ["Simples / MEI", `Simples: ${r.opcao_simples ? "Sim" : "Não"} · MEI: ${r.opcao_mei ? "Sim" : "Não"}`],
-          ["CNAE Principal", `${r.cnae_principal?.codigo || ""} - ${r.cnae_principal?.descricao || ""}`],
-          ["Endereço", `${end.logradouro || ""}, ${end.numero || ""} - ${end.bairro || ""} · ${end.municipio || ""}/${end.uf || ""}`],
-          ["Contato", [...(r.telefones || []), r.email].filter(Boolean).join(" · ") || "-"],
-          ["Fonte", r.fonte],
-        ]);
-        if ((r.qsa || []).length) {
-          html += `<div class="section-title">Quadro Societário (${r.qsa.length})</div>
-          <table><thead><tr><th>Nome</th><th>Qualificação</th><th>Entrada</th></tr></thead><tbody>${r.qsa
-            .slice(0, 20)
-            .map((s) => `<tr><td>${esc(s.nome)}</td><td>${esc(s.qualificacao)}</td><td>${esc(s.data_entrada || "-")}</td></tr>`)
-            .join("")}</tbody></table>`;
-        }
-        if ((r.cnaes_secundarios || []).length) {
-          html += `<details><summary>Ver CNAEs secundários (${r.cnaes_secundarios.length})</summary><table><tbody>${r.cnaes_secundarios
-            .slice(0, 20)
-            .map((c) => `<tr><td><code>${esc(c.codigo)}</code></td><td>${esc(c.descricao)}</td></tr>`)
-            .join("")}</tbody></table></details>`;
-        }
-        return html;
-      }
-      if (tipo === "bin") {
-        return renderKv([
-          ["BIN", r.bin],
-          ["Banco", r.banco_completo ? `${r.banco} (${r.banco_completo})` : r.banco],
-          ["Bandeira", r.bandeira],
-          ["Tipo", r.tipo],
-          ["Nível", r.nivel],
-          ["País", r.pais_nome ? `${r.pais_nome} (${r.pais})` : r.pais],
-          ["Pré-pago", r.pre_pago === null ? "-" : r.pre_pago ? "Sim" : "Não"],
-          ["Origem", r.origem],
-        ]) + (r.escopo ? `<p class="muted" style="margin-top:10px;">${esc(r.escopo)}</p>` : "");
-      }
-      if (tipo === "banco") {
-        if (Array.isArray(r.bancos)) {
-          return `<table><thead><tr><th>Código</th><th>Nome</th><th>Nome completo</th><th>ISPB</th></tr></thead><tbody>${r.bancos
-            .map((b) => `<tr><td><code>${esc(b.codigo)}</code></td><td>${esc(b.nome)}</td><td>${esc(b.nome_completo)}</td><td><code>${esc(b.ispb)}</code></td></tr>`)
-            .join("")}</tbody></table>`;
-        }
-        return renderKv([
-          ["Código COMPE", r.codigo],
-          ["Nome", r.nome],
-          ["Nome Completo", r.nome_completo],
-          ["ISPB", r.ispb],
-          ["Fonte", r.fonte],
-        ]);
-      }
-      if (tipo === "dominio") {
-        const reg = r.registros || {};
-        let html = renderKv([
-          ["Domínio", r.dominio],
-          ["IPv4 (A)", (reg.a || []).join(", ") || "-"],
-          ["IPv6 (AAAA)", (reg.aaaa || []).join(", ") || "-"],
-          ["CNAME", (reg.cname || []).join(", ") || "-"],
-          ["NS", (reg.ns || []).join(", ") || "-"],
-          ["MX", (reg.mx || []).map((m) => `${m.exchange} (prio ${m.priority})`).join(", ") || "-"],
-        ]);
-        if (r.tls || r.http) {
-          html += `<div class="section-title">Certificado SSL/TLS &amp; HTTP</div>` + renderKv([
-            ["Emissor TLS", r.tls?.emissor],
-            ["Titular CN", r.tls?.titular_cn],
-            ["Protocolo", r.tls?.protocolo_tls],
-            ["Validade SSL", r.tls?.dias_restantes !== null && r.tls?.dias_restantes !== undefined ? `${r.tls.dias_restantes} dias restantes (${r.tls.valido_ate})` : null],
-            ["HTTP Status", r.http?.http_status],
-            ["Servidor / HSTS", r.http ? `${r.http.servidor || "-"} · HSTS: ${r.http.hsts ? "Sim" : "Não"}` : null],
-          ]);
-        }
-        if (r.registro_br) {
-          html += `<div class="section-title">Registro.br</div>` + renderKv([
-            ["Status", r.registro_br.status],
-            ["Expira em", r.registro_br.expira_em],
-            ["Hosts DNS", (r.registro_br.servidores_dns || []).join(", ")],
-          ]);
-        }
-        if (r.rdap) {
-          html += `<div class="section-title">RDAP</div>` + renderKv([
-            ["Registrador", r.rdap.registrador],
-            ["Status", (r.rdap.status || []).join(", ")],
-          ]);
-        }
-        return html;
-      }
-      if (tipo === "ip") {
-        return renderKv([
-          ["IP", r.ip],
-          ["Versão", `IPv${r.versao}`],
-          ["Escopo", r.escopo],
-          ["País", r.pais ? `${r.pais} (${r.codigo_pais})` : "-"],
-          ["Cidade / Região", [r.cidade, r.regiao].filter(Boolean).join(" / ") || "-"],
-          ["Fuso", r.fuso],
-          ["ASN / Org", [r.asn, r.organizacao].filter(Boolean).join(" · ") || "-"],
-          ["Provedor", r.provedor],
-          ["PTR Reverso", (r.ptr_reverso || []).join(", ") || "-"],
-          ["Nota", r.nota],
-        ]);
-      }
-      if (tipo === "cambio") {
-        return renderKv((r.moedas || []).map((m) => [
-          `${m.par} (${m.variacao_pct >= 0 ? "+" : ""}${m.variacao_pct}%)`,
-          `Compra: ${fmtMoney(m.compra)} · Venda: ${fmtMoney(m.venda)}`,
-        ]));
-      }
-      if (tipo === "taxas") {
-        return renderKv((r.taxas || []).map((t) => [t.nome, `${t.valor}% a.a.`]));
-      }
-      if (tipo === "ncm") {
-        return `<table><thead><tr><th>Código</th><th>Descrição</th><th>Ato</th></tr></thead><tbody>${(r.itens || [])
-          .map((i) => `<tr><td><code>${esc(i.codigo)}</code></td><td>${esc(i.descricao)}</td><td>${esc(i.ato_legal || "-")}</td></tr>`)
-          .join("")}</tbody></table>`;
-      }
-      if (tipo === "fipe") {
-        return `<table><thead><tr><th>Marca / Modelo</th><th>Ano</th><th>Valor</th><th>Mês Ref.</th></tr></thead><tbody>${(r.resultados || [])
-          .map((f) => `<tr><td>${esc(f.marca)} ${esc(f.modelo)}</td><td>${esc(f.anoModelo)} (${esc(f.combustivel)})</td><td><strong>${esc(f.valor)}</strong></td><td>${esc(f.mesReferencia)}</td></tr>`)
-          .join("")}</tbody></table>`;
-      }
-      if (tipo === "ddd") {
-        return renderKv([["DDD", r.ddd], ["UF", r.uf], ["Cidades", r.total_cidades]]) +
-          `<p class="muted" style="margin-top:10px;">${(r.cidades || []).slice(0, 40).map(esc).join(", ")}${(r.cidades || []).length > 40 ? "..." : ""}</p>`;
-      }
-      if (tipo === "feriados") {
-        return `<table><thead><tr><th>Data</th><th>Nome</th><th>Tipo</th></tr></thead><tbody>${(r.feriados || [])
-          .map((f) => `<tr><td><code>${esc(f.date)}</code></td><td>${esc(f.name)}</td><td>${esc(f.type)}</td></tr>`)
-          .join("")}</tbody></table>`;
-      }
-      if (tipo === "uf") {
-        return renderKv([["Sigla", r.sigla], ["Nome", r.nome], ["Região", r.regiao], ["Municípios", r.total_municipios]]) +
-          `<p class="muted" style="margin-top:10px;"><strong>Amostra:</strong> ${(r.amostra_municipios || []).map(esc).join(", ")}</p>`;
-      }
-      if (tipo === "wiki") {
-        let html = "";
-        if (r.destaque) {
-          html += `<div class="kv" style="margin-bottom:10px;"><div class="k">${esc(r.destaque.descricao || "Wikipedia PT")}</div><div class="v">${esc(r.destaque.titulo)}</div><p style="margin:6px 0 4px;">${esc(r.destaque.extrato)}</p><a href="${esc(r.destaque.url)}" target="_blank">Abrir artigo</a></div>`;
-        }
-        if ((r.resultados || []).length) {
-          html += `<table><thead><tr><th>Artigo</th><th>Trecho</th></tr></thead><tbody>${r.resultados
-            .map((h) => `<tr><td><a href="${esc(h.url)}" target="_blank">${esc(h.titulo)}</a></td><td>${esc(h.resumo_busca)}</td></tr>`)
-            .join("")}</tbody></table>`;
-        }
-        return html || `<p class="muted">Nenhum artigo encontrado.</p>`;
-      }
-      if (tipo === "local") {
-        const list = r.registros || [];
-        if (!list.length) return `<p class="muted">Nenhum registro encontrado na base de estudos.</p>`;
-        return list.map((rec) => `<div class="kv" style="margin-bottom:8px;"><div class="k">${esc(rec.categoria)} · ${(rec.tags || []).map(esc).join(", ")}</div><div class="v">${esc(rec.titulo)}</div><p style="margin:6px 0 0;">${esc(rec.conteudo)}</p></div>`).join("");
-      }
-      if (tipo === "geral") {
-        let html = `<div class="badges" style="margin-bottom:12px;">
-          <span class="badge ok">Estudos: ${r.resumo?.local_encontrados || 0}</span>
-          <span class="badge">Bancos: ${r.resumo?.bancos_encontrados || 0}</span>
-          <span class="badge">BINs: ${r.resumo?.bins_encontrados || 0}</span>
-          <span class="badge">NCM: ${r.resumo?.ncm_encontrados || 0}</span>
-          <span class="badge">Wikipedia: ${r.resumo?.wikipedia_encontrados || 0}</span>
-        </div>`;
-        if ((r.local || []).length) html += `<div class="section-title">Base de Estudos</div>` + renderStructured("local", { registros: r.local });
-        if ((r.bancos || []).length) html += `<div class="section-title">Bancos</div>` + renderStructured("banco", { bancos: r.bancos });
-        if ((r.bins || []).length) {
-          html += `<div class="section-title">BINs no catálogo</div><table><thead><tr><th>BIN</th><th>Banco</th><th>Bandeira</th><th>Nível</th></tr></thead><tbody>${r.bins
-            .map((b) => `<tr><td><code>${esc(b.bin)}</code></td><td>${esc(b.banco)}</td><td>${esc(b.bandeira)}</td><td>${esc(b.nivel)}</td></tr>`)
-            .join("")}</tbody></table>`;
-        }
-        if ((r.ncm || []).length) html += `<div class="section-title">NCM</div>` + renderStructured("ncm", { itens: r.ncm });
-        if (r.wikipedia) html += `<div class="section-title">Wikipedia PT</div>` + renderStructured("wiki", r.wikipedia);
-        return html;
-      }
-      return "";
+    function errHtml(err) {
+      return `<div class="err-box">${esc(err?.message || String(err))}</div>`;
     }
 
-    function toCsvRows(obj) {
-      if (Array.isArray(obj)) return obj;
-      if (obj && typeof obj === "object") {
-        for (const k of ["bancos", "itens", "resultados", "feriados", "taxas", "moedas", "registros", "qsa", "criterios", "fotos"]) {
-          if (Array.isArray(obj[k])) return obj[k];
-        }
-        return [obj];
-      }
-      return [];
+    function renderKV(pairs) {
+      return `<div class="kv-grid">${pairs.map(([k, v, mono]) =>
+        `<div class="kv-item"><div class="kv-k">${esc(k)}</div><div class="kv-v ${mono ? "mono" : ""}">${esc(v ?? "—")}</div></div>`
+      ).join("")}</div>`;
     }
 
-    function downloadCsv(filename, dataObj) {
-      const rows = toCsvRows(dataObj);
-      if (!rows.length) return;
-      const keys = [...new Set(rows.flatMap((r) => Object.keys(r || {})))];
-      const cell = (val) => {
-        const s = typeof val === "object" && val !== null ? JSON.stringify(val) : String(val ?? "");
-        return `"${s.replace(/"/g, '""')}"`;
-      };
-      const csv = [keys.join(","), ...rows.map((r) => keys.map((k) => cell(r[k])).join(","))].join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    function downloadText(filename, content, mime = "text/plain;charset=utf-8") {
+      const blob = new Blob([content], { type: mime });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = filename;
+      document.body.appendChild(a);
       a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
     }
 
-    async function runSearch(q, tipo) {
-      const area = document.getElementById("search-result-area");
-      area.style.display = "block";
-      area.innerHTML = `<p class="muted">Consultando fontes...</p>`;
+    // Theme & API Key
+    const savedTheme = localStorage.getItem("consulta_br_theme") || "verde-br";
+    document.documentElement.setAttribute("data-theme", savedTheme);
+    $("#theme-select").value = savedTheme;
+    $("#theme-select").addEventListener("change", (e) => {
+      const t = e.target.value;
+      document.documentElement.setAttribute("data-theme", t);
+      localStorage.setItem("consulta_br_theme", t);
+    });
 
-      const params = new URLSearchParams({ q, tipo });
-      const { status, data } = await apiFetch(`/api/buscar?${params.toString()}`);
-      if (data.ok) pushHistory(q);
+    $("#btn-apikey-toggle").addEventListener("click", () => {
+      const el = $("#apikey-drawer");
+      el.style.display = el.style.display === "none" ? "block" : "none";
+      $("#apikey-input").value = localStorage.getItem("consulta_br_apikey") || "";
+    });
+    $("#btn-apikey-save").addEventListener("click", () => {
+      localStorage.setItem("consulta_br_apikey", $("#apikey-input").value.trim());
+      $("#apikey-drawer").style.display = "none";
+      loadHealth();
+    });
+    $("#btn-apikey-clear").addEventListener("click", () => {
+      localStorage.removeItem("consulta_br_apikey");
+      $("#apikey-input").value = "";
+      loadHealth();
+    });
 
-      const psCmd = `Invoke-RestMethod "${location.origin}/api/buscar?${params.toString()}"`;
-      const precBadge = data.precisao
-        ? `<span class="badge ${data.precisao.score >= 80 ? "ok" : "warn"}">Precisão: ${esc(data.precisao.score)}/100</span>`
-        : "";
-      const meta = `
-        <div class="card-head">
-          <div class="badges">
-            <span class="badge ${data.ok ? "ok" : "err"}">HTTP ${status}</span>
-            <span class="badge">Tipo: ${esc(data.tipo || tipo)}</span>
-            ${precBadge}
-            <span class="badge">${esc(data.tempo_ms ?? "-")} ms</span>
-            <span class="badge ${data.cache === "HIT" ? "ok" : ""}">Cache: ${esc(data.cache || "NONE")}</span>
+    // Tab switching
+    function switchTab(name) {
+      $$(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+      $$(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${name}`));
+      if (name === "estudos" && state.estudosData.length === 0) loadEstudos();
+      if (name === "bin" && state.binsCache.length === 0) loadBinsCatalog();
+      if (name === "mercado") loadMercadoAll();
+    }
+    $$(".tab-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+    // Fiscal subtabs
+    $$(".fiscal-tab").forEach((b) => {
+      b.addEventListener("click", () => {
+        $$(".fiscal-tab").forEach((x) => x.classList.toggle("active", x === b));
+        $$(".subpanel").forEach((p) => p.classList.toggle("active", p.id === `fiscal-${b.dataset.fiscal}`));
+      });
+    });
+
+    // Health check
+    async function loadHealth() {
+      try {
+        const h = await apiFetch("/health");
+        $("#health-dot").classList.remove("offline");
+        $("#health-text").textContent = `Online · v${h.versao || "3.0.0"}`;
+      } catch {
+        $("#health-dot").classList.add("offline");
+        $("#health-text").textContent = "Offline";
+      }
+    }
+
+    // ---------- ABA 1: DOSSIÊ CNPJ ----------
+    function renderDossie(resp) {
+      state.dossieData = resp;
+      const r = resp.resultado || {};
+      const emp = r.empresa || {};
+      const sc = r.score_cadastral || { score: 0, classificacao: "—", criterios: [] };
+      const sit = String(emp.situacao || "—").toUpperCase();
+      const sitBadge = sit.includes("ATIVA") ? "ok" : (sit.includes("SUSPENSA") || sit.includes("INAPTA") || sit.includes("BAIXADA") ? "critico" : "warn");
+      const ies = Array.isArray(r.inscricoes_estaduais) ? r.inscricoes_estaduais : [];
+      const qsa = Array.isArray(emp.qsa) ? emp.qsa : [];
+      const alertas = Array.isArray(r.alertas_empresariais) ? r.alertas_empresariais : [];
+      const end = emp.endereco || {};
+      const cnaeP = emp.cnae_principal || {};
+      const cnaeSecs = Array.isArray(emp.cnaes_secundarios) ? emp.cnaes_secundarios : [];
+      const precScore = resp.precisao?.score ?? resp.precisao ?? 0;
+
+      let regime = "Normal / Lucro";
+      if (emp.opcao_mei === true || emp.mei === true) regime = "MEI (Optante)";
+      else if (emp.opcao_simples === true || emp.simples === true) regime = "Simples Nacional (Optante)";
+
+      const logradouro = end.logradouro ?? emp.logradouro;
+      const numero = end.numero ?? emp.numero;
+      const complemento = end.complemento ?? emp.complemento;
+      const bairro = end.bairro ?? emp.bairro;
+      const municipio = end.municipio ?? emp.municipio;
+      const uf = end.uf ?? emp.uf;
+      const cep = end.cep ?? emp.cep;
+      const addr = [logradouro, numero, complemento, bairro, `${municipio || ""}/${uf || ""}`, cep].filter(Boolean).join(", ");
+      const tels = Array.isArray(emp.telefones) && emp.telefones.length ? emp.telefones.join(" / ") : (emp.telefone || "—");
+
+      let html = `
+        <div class="grid-4" style="margin-bottom:12px;">
+          <div class="kpi">
+            <div class="kpi-label">Score Cadastral</div>
+            <div class="kpi-val">${esc(sc.score)} / 100</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${Math.min(100, Math.max(0, Number(sc.score) || 0))}%"></div></div>
+            <div class="kpi-sub">${esc(sc.classificacao)} · Precisão ${esc(precScore)}%</div>
           </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="secondary" id="copy-json-btn">Copiar JSON</button>
-            <button type="button" class="secondary" id="dl-csv-btn">Baixar CSV</button>
-            <button type="button" class="secondary" id="copy-ps-btn">PowerShell</button>
+          <div class="kpi">
+            <div class="kpi-label">Situação Receita Federal</div>
+            <div class="kpi-val" style="font-size:16px;"><span class="badge ${sitBadge}">${esc(sit)}</span></div>
+            <div class="kpi-sub">Abertura: ${esc(emp.data_inicio || emp.abertura || "—")}</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Regime & Porte</div>
+            <div class="kpi-val" style="font-size:15px;">${esc(regime)}</div>
+            <div class="kpi-sub">Porte: ${esc(emp.porte || "—")}</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Capital Social</div>
+            <div class="kpi-val" style="font-size:16px;">${esc(fmtBRL(emp.capital_social))}</div>
+            <div class="kpi-sub">Inscrições Est.: ${ies.length}</div>
           </div>
         </div>
       `;
 
-      const body = data.ok
-        ? renderStructured(data.tipo, data.resultado)
-        : `<div class="notice err">${esc(data.erro || "Erro")}${data.dica ? `<br><small>${esc(data.dica)}</small>` : ""}</div>`;
+      if (alertas.length) {
+        html += `<div style="display:flex; flex-direction:column; gap:6px; margin-bottom:12px;">
+          ${alertas.map((a) => `<div class="alert-line ${esc(a.nivel)}"><span class="badge ${esc(a.nivel)}">${esc(String(a.nivel || "").toUpperCase())}</span><span>${esc(a.mensagem)}</span></div>`).join("")}
+        </div>`;
+      }
 
-      area.innerHTML = meta + body + `<details><summary>Ver JSON bruto</summary><pre>${esc(JSON.stringify(data, null, 2))}</pre></details>`;
+      html += `<h3 style="margin:12px 0 6px; font-size:13.5px;">Dados Cadastrais & Fiscal</h3>`;
+      html += renderKV([
+        ["CNPJ", emp.cnpj, true],
+        ["Razão Social", emp.razao_social],
+        ["Nome Fantasia", emp.nome_fantasia || "—"],
+        ["Natureza Jurídica", emp.natureza_juridica || "—"],
+        ["CNAE Principal", `${cnaeP.codigo || emp.cnae_fiscal || ""} — ${cnaeP.descricao || emp.cnae_fiscal_descricao || ""}`],
+        ["CNAEs Secundários", cnaeSecs.length ? cnaeSecs.slice(0, 4).map((c) => `${c.codigo || ""} ${c.descricao || c}`).join(" | ") : "Nenhum listado"],
+        ["Endereço Completo", addr || "—"],
+        ["Telefone", tels, true],
+        ["E-mail", emp.email || "—", true],
+        ["Fonte Receita", emp.fonte || emp.fonte_utilizada || "Receita Pública"]
+      ]);
 
-      document.getElementById("copy-json-btn")?.addEventListener("click", async (ev) => {
-        await navigator.clipboard.writeText(JSON.stringify(data, null, 2)).catch(() => {});
-        ev.target.textContent = "Copiado!";
-        setTimeout(() => (ev.target.textContent = "Copiar JSON"), 1400);
-      });
-      document.getElementById("dl-csv-btn")?.addEventListener("click", () => {
-        downloadCsv(`consulta-${data.tipo || "dados"}.csv`, data.resultado || data);
-      });
-      document.getElementById("copy-ps-btn")?.addEventListener("click", async (ev) => {
-        await navigator.clipboard.writeText(psCmd).catch(() => {});
-        ev.target.textContent = "Copiado!";
-        setTimeout(() => (ev.target.textContent = "PowerShell"), 1400);
-      });
+      html += `<h3 style="margin:14px 0 6px; font-size:13.5px;">Inscrições Estaduais (SINTEGRA Público / CNPJ.ws)</h3>`;
+      if (ies.length) {
+        html += `<table class="tbl"><thead><tr><th>UF</th><th>Inscrição Estadual</th><th>Status</th><th>Atualizado em</th></tr></thead><tbody>
+          ${ies.map((ie) => `<tr><td><strong>${esc(ie.uf)}</strong></td><td class="mono">${esc(ie.inscricao_estadual)}</td><td><span class="badge ${ie.ativo ? "ok" : "warn"}">${ie.ativo ? "Ativa" : "Inativa"}</span></td><td class="mono">${esc(String(ie.atualizado_em || "—").slice(0, 10))}</td></tr>`).join("")}
+        </tbody></table>`;
+      } else {
+        html += `<p class="muted">Nenhuma inscrição estadual retornada pela base pública para este CNPJ (comum para empresas prestadoras exclusivamente de serviços ISS).</p>`;
+      }
+
+      html += `<h3 style="margin:14px 0 6px; font-size:13.5px;">Quadro de Sócios e Administradores (${qsa.length})</h3>`;
+      if (qsa.length) {
+        html += `<table class="tbl"><thead><tr><th>Nome / Sócio</th><th>Qualificação</th><th>Entrada / Faixa</th></tr></thead><tbody>
+          ${qsa.map((s) => `<tr><td>${esc(s.nome || s.nome_socio || "—")}</td><td>${esc(s.qualificacao || s.qualificacao_socio || "—")}</td><td class="mono">${esc([s.data_entrada, s.faixa_etaria].filter(Boolean).join(" · ") || "—")}</td></tr>`).join("")}
+        </tbody></table>`;
+      } else {
+        html += `<p class="muted">Sem QSA listado nesta consulta (ex: EI/SA aberta sem quadro publicado na cascata).</p>`;
+      }
+
+      if (r.cep_sede || r.auditoria_dominio) {
+        html += `<div class="grid-2" style="margin-top:14px;">`;
+        if (r.cep_sede) {
+          const cs = r.cep_sede;
+          html += `<div class="kpi"><div class="kpi-label">Sede via CEP</div>
+            <div><strong>${esc(cs.logradouro || "")}</strong> · ${esc(cs.bairro || "")}</div>
+            <div class="muted">${esc(cs.cidade || cs.localidade || "")}/${esc(cs.uf || "")} · CEP <span class="mono">${esc(cs.cep || cep || "")}</span> · IBGE <span class="mono">${esc(cs.ibge || "—")}</span></div>
+            <div style="margin-top:6px;"><a target="_blank" rel="noopener" style="color:var(--accent); font-size:12px;" href="${esc(cs.mapa_url || `https://www.openstreetmap.org/search?query=${encodeURIComponent(`${logradouro || ""} ${municipio || ""} ${uf || ""}`)}`)}">Ver localização no mapa</a></div>
+          </div>`;
+        }
+        if (r.auditoria_dominio) {
+          const ad = r.auditoria_dominio;
+          const regs = ad.registros || {};
+          const txts = Array.isArray(regs.txt) ? regs.txt.join(" ") : "";
+          const hasSpf = Boolean(ad.spf || /v=spf1/i.test(txts));
+          html += `<div class="kpi"><div class="kpi-label">Auditoria de Domínio do E-mail</div>
+            <div><strong class="mono">${esc(ad.dominio || "—")}</strong></div>
+            <div class="muted">TLS/SSL: ${ad.tls?.valido ? `Válido (${esc(ad.tls.emissor || "")})` : "Indisponível/Inválido"} · MX: ${(regs.mx || ad.mx || []).length} entrada(s) · SPF: ${hasSpf ? "Sim" : "Não"}</div>
+          </div>`;
+        }
+        html += `</div>`;
+      }
+
+      if (Array.isArray(sc.criterios) && sc.criterios.length) {
+        html += `<h3 style="margin:14px 0 6px; font-size:13.5px;">Critérios do Score Cadastral</h3>
+          <table class="tbl"><thead><tr><th>Critério</th><th>Detalhe</th><th>Pontos</th></tr></thead><tbody>
+          ${sc.criterios.map((c) => `<tr><td>${esc(c.item || c.nome || c.criterio)}</td><td>${esc(c.detalhe || c.status || "")}</td><td class="mono">${esc(c.pontos ?? "")}${c.maximo ? ` / ${esc(c.maximo)}` : ""}</td></tr>`).join("")}
+          </tbody></table>`;
+      }
+
+      html += `<details><summary>Ver JSON bruto completo do dossiê</summary><pre class="json">${esc(JSON.stringify(resp, null, 2))}</pre></details>`;
+      $("#dossie-out").innerHTML = html;
+      $("#dossie-actions").style.display = "flex";
     }
 
-    document.getElementById("search-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const q = document.getElementById("q-input").value.trim();
-      const tipo = document.getElementById("tipo-select").value;
-      if (q) runSearch(q, tipo);
-    });
-
-    document.getElementById("example-chips").addEventListener("click", (e) => {
-      const chip = e.target.closest(".chip");
-      if (!chip) return;
-      const q = chip.dataset.q;
-      const tipo = chip.dataset.tipo || "auto";
-      document.getElementById("q-input").value = q;
-      document.getElementById("tipo-select").value = tipo;
-      runSearch(q, tipo);
-    });
-
-    // ABA 2: SCORE
-    async function runScore(q) {
-      const out = document.getElementById("score-output");
-      out.style.display = "block";
-      out.innerHTML = `<p class="muted">Calculando score...</p>`;
-      const { status, data } = await apiFetch(`/api/score?q=${encodeURIComponent(q)}`);
-      if (!data.ok) {
-        out.innerHTML = `<div class="notice err">HTTP ${status}: ${esc(data.erro)}</div>`;
+    async function runDossie(cnpjVal) {
+      const clean = (cnpjVal ?? $("#dossie-input").value).replace(/\D/g, "");
+      if (clean.length !== 14) {
+        $("#dossie-out").innerHTML = errHtml("Informe um CNPJ válido com 14 dígitos.");
         return;
       }
-      const r = data.resultado;
-      const dialClass = r.score >= 80 ? "" : r.score >= 55 ? "medio" : "baixo";
-      const fillColor = r.score >= 80 ? "var(--accent)" : r.score >= 55 ? "var(--gold)" : "var(--err)";
-      out.innerHTML = `
-        <div class="score-hero">
-          <div class="score-dial ${dialClass}">
-            <strong>${esc(r.score)}</strong>
-            <span>/ 100</span>
-          </div>
-          <div style="flex:1; min-width:220px;">
-            <div class="badges" style="margin-bottom:6px;">
-              <span class="badge ok">${esc(r.classificacao)}</span>
-              <span class="badge">Alvo: ${esc(r.alvo)}</span>
-              <span class="badge">Tipo: ${esc(r.tipo_alvo)}</span>
-              <span class="badge">${esc(data.tempo_ms)} ms</span>
-            </div>
-            <div class="muted">${esc(r.escopo)}</div>
-            <div class="score-bar-track"><div class="score-bar-fill" style="width:${Number(r.score)}%; background:${fillColor};"></div></div>
-          </div>
-        </div>
-        <table>
-          <thead><tr><th>Critério</th><th>Status</th><th>Pontos</th><th>Detalhe</th></tr></thead>
-          <tbody>${(r.criterios || []).map((c) => `
-            <tr>
-              <td>${esc(c.item)}</td>
-              <td><span class="badge ${c.status === "ok" ? "ok" : c.status === "alerta" ? "warn" : "err"}">${esc(c.status)}</span></td>
-              <td><code>${esc(c.pontos)}/${esc(c.maximo)}</code></td>
-              <td>${esc(c.detalhe)}</td>
-            </tr>
-          `).join("")}</tbody>
-        </table>
-        <details><summary>Ver JSON do Score</summary><pre>${esc(JSON.stringify(data, null, 2))}</pre></details>
-      `;
+      $("#dossie-input").value = clean;
+      $("#dossie-out").innerHTML = loadingHtml("Cruzando Receita Federal, CNPJ.ws (IE), CEP e auditoria técnica...");
+      try {
+        const data = await apiFetch(`/api/dossie/${clean}`);
+        renderDossie(data);
+      } catch (e) {
+        $("#dossie-out").innerHTML = errHtml(e);
+      }
     }
 
-    document.getElementById("score-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const q = document.getElementById("score-input").value.trim();
-      if (q) runScore(q);
+    $("#btn-dossie-run").addEventListener("click", () => runDossie());
+    $("#dossie-input").addEventListener("keydown", (e) => { if (e.key === "Enter") runDossie(); });
+    $$(".dossie-sample").forEach((b) => b.addEventListener("click", () => runDossie(b.dataset.cnpj)));
+    $("#btn-dossie-print").addEventListener("click", () => window.print());
+    $("#btn-dossie-json").addEventListener("click", () => {
+      if (!state.dossieData) return;
+      navigator.clipboard?.writeText(JSON.stringify(state.dossieData, null, 2));
+      $("#btn-dossie-json").textContent = "Copiado!";
+      setTimeout(() => { $("#btn-dossie-json").textContent = "Copiar JSON"; }, 1600);
     });
-    document.getElementById("score-chips").addEventListener("click", (e) => {
-      const chip = e.target.closest(".chip");
-      if (!chip) return;
-      document.getElementById("score-input").value = chip.dataset.s;
-      runScore(chip.dataset.s);
+    $("#btn-dossie-csv").addEventListener("click", () => {
+      const emp = state.dossieData?.resultado?.empresa;
+      if (!emp) return;
+      const ies = (state.dossieData.resultado.inscricoes_estaduais || []).map((x) => `${x.uf}:${x.inscricao_estadual}`).join(" | ");
+      const end = emp.endereco || {};
+      const cnae = emp.cnae_principal || {};
+      const rows = [
+        ["CNPJ", "Razao Social", "Fantasia", "Situacao", "Abertura", "Capital Social", "CNAE", "Municipio", "UF", "Score", "Inscricoes Estaduais"],
+        [emp.cnpj, emp.razao_social, emp.nome_fantasia, emp.situacao, emp.data_inicio || emp.abertura, emp.capital_social, cnae.descricao || emp.cnae_fiscal_descricao, end.municipio || emp.municipio, end.uf || emp.uf, state.dossieData.resultado.score_cadastral?.score, ies]
+      ];
+      const csv = "\uFEFF" + rows.map((r) => r.map((c) => `"${String(c ?? "").replace(/"/g, "\"\"")}"`).join(";")).join("\n");
+      downloadText(`dossie-${emp.cnpj || "cnpj"}.csv`, csv, "text/csv;charset=utf-8");
     });
 
-    // ABA 3: FOTOS
-    async function runFotos(q, limite = "12") {
-      const out = document.getElementById("fotos-output");
-      out.style.display = "block";
-      out.innerHTML = `<p class="muted">Buscando imagens públicas...</p>`;
-      const { status, data } = await apiFetch(`/api/fotos?q=${encodeURIComponent(q)}&limite=${encodeURIComponent(limite)}`);
-      if (!data.ok) {
-        out.innerHTML = `<div class="notice err">HTTP ${status}: ${esc(data.erro)}</div>`;
-        return;
-      }
-      const r = data.resultado;
-      const list = r.fotos || [];
-      const header = `
-        <div class="card-head">
-          <div class="badges">
-            <span class="badge ok">${list.length} foto(s)</span>
-            <span class="badge">Fonte: ${esc(r.fonte)}</span>
-            <span class="badge">${esc(data.tempo_ms)} ms</span>
-          </div>
-          <span class="muted">${esc(r.escopo)}</span>
-        </div>
-      `;
-      if (!list.length) {
-        out.innerHTML = header + `<p class="muted">Nenhuma imagem pública encontrada para "${esc(q)}".</p>`;
-        return;
-      }
-      const grid = `<div class="photo-grid">${list.map((f, idx) => `
-        <div class="photo-card">
-          <img src="${esc(f.thumb)}" alt="${esc(f.titulo)}" loading="lazy" />
-          <div class="photo-meta">
-            <div>
-              <div class="photo-title">${esc(f.titulo)}</div>
-              <div class="photo-sub">${esc(f.fonte)} · ${esc(f.licenca)}${f.largura && f.altura ? ` · ${f.largura}x${f.altura}` : ""}</div>
-            </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <a class="secondary" href="${esc(f.url)}" target="_blank">Abrir</a>
-              <button type="button" class="secondary copy-img-btn" data-url="${esc(f.url)}" data-idx="${idx}">Copiar URL</button>
-            </div>
-          </div>
-        </div>
-      `).join("")}</div>`;
+    // ---------- ABA 1: CONSULTA EM LOTE ----------
+    const LOTE_SAMPLES = {
+      cnpj: "00000000000191\n33000167000101\n60746948000112",
+      cep: "01001-000\n20040-002\n30130-010",
+      dominio: "bb.com.br\npetrobras.com.br\ngov.br",
+      banco: "001\n237\n260\n341"
+    };
+    $("#btn-lote-sample").addEventListener("click", () => {
+      const t = $("#lote-tipo").value;
+      $("#lote-input").value = LOTE_SAMPLES[t] || "";
+    });
 
-      out.innerHTML = header + grid + `<details><summary>Ver JSON das Fotos</summary><pre>${esc(JSON.stringify(data, null, 2))}</pre></details>`;
+    $("#btn-lote-run").addEventListener("click", async () => {
+      const tipo = $("#lote-tipo").value;
+      const itens = $("#lote-input").value.trim();
+      if (!itens) {
+        $("#lote-out").innerHTML = errHtml("Cole ao menos 1 item no campo de lote.");
+        return;
+      }
+      $("#lote-out").innerHTML = loadingHtml("Processando lote em paralelo (concorrência controlada)...");
+      try {
+        const data = await apiFetch("/api/lote", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ tipo, itens })
+        });
+        state.loteData = data.resultado;
+        const r = data.resultado;
+        let html = `<div class="row" style="margin-bottom:8px;">
+          <span class="badge">Total: ${r.total}</span>
+          <span class="badge ok">Sucessos: ${r.sucessos}</span>
+          <span class="badge ${r.falhas ? "err" : "ok"}">Falhas: ${r.falhas}</span>
+        </div>`;
+        html += `<table class="tbl"><thead><tr><th>Entrada</th><th>Status</th><th>Resumo</th></tr></thead><tbody>
+          ${(r.resultados || []).map((it) => `<tr><td class="mono">${esc(it.entrada)}</td><td><span class="badge ${it.ok ? "ok" : "err"}">${esc(it.status)}</span></td><td>${esc(it.ok ? it.resumo : (it.erro || "Erro"))}</td></tr>`).join("")}
+        </tbody></table>`;
+        $("#lote-out").innerHTML = html;
+        $("#btn-lote-csv").style.display = "inline-flex";
+      } catch (e) {
+        $("#lote-out").innerHTML = errHtml(e);
+      }
+    });
+
+    $("#btn-lote-csv").addEventListener("click", () => {
+      if (!state.loteData) return;
+      const rows = [["Entrada", "OK", "Status", "Resumo", "Erro"]];
+      for (const it of state.loteData.resultados || []) {
+        rows.push([it.entrada, it.ok ? "SIM" : "NAO", it.status, it.resumo || "", it.erro || ""]);
+      }
+      const csv = "\uFEFF" + rows.map((r) => r.map((c) => `"${String(c ?? "").replace(/"/g, "\"\"")}"`).join(";")).join("\n");
+      downloadText(`lote-${state.loteData.tipo}.csv`, csv, "text/csv;charset=utf-8");
+    });
+
+    // ---------- ABA 1: FERRAMENTAS FISCAIS ----------
+    function makeValidMod11(body43) {
+      let sum = 0, w = 2;
+      for (let i = body43.length - 1; i >= 0; i--) {
+        sum += Number(body43[i]) * w;
+        w = w === 9 ? 2 : w + 1;
+      }
+      const mod = sum % 11;
+      return body43 + String(mod < 2 ? 0 : 11 - mod);
     }
 
-    document.getElementById("fotos-output").addEventListener("click", async (e) => {
-      const btn = e.target.closest(".copy-img-btn");
-      if (!btn) return;
-      await navigator.clipboard.writeText(btn.dataset.url || "").catch(() => {});
-      btn.textContent = "Copiada!";
-      setTimeout(() => (btn.textContent = "Copiar URL"), 1400);
-    });
-    document.getElementById("fotos-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const q = document.getElementById("fotos-input").value.trim();
-      const lim = document.getElementById("fotos-limit").value;
-      if (q) runFotos(q, lim);
-    });
-    document.getElementById("fotos-chips").addEventListener("click", (e) => {
-      const chip = e.target.closest(".chip");
-      if (!chip) return;
-      document.getElementById("fotos-input").value = chip.dataset.f;
-      runFotos(chip.dataset.f, document.getElementById("fotos-limit").value);
+    $("#btn-nfe-sample").addEventListener("click", () => {
+      // 35 (SP) + 2605 (May 2026) + 00000000000191 + 55 (NF-e) + 001 + 000000123 + 1 + 87654321
+      $("#nfe-input").value = makeValidMod11("3526050000000000019155001000000123187654321");
     });
 
-    // ABA 4: BIN
-    async function loadBinCatalog() {
-      const q = document.getElementById("bin-filter-input").value.trim();
-      const box = document.getElementById("bin-catalog-table");
-      const { data } = await apiFetch(`/api/bins?q=${encodeURIComponent(q)}`);
-      if (!data.ok) { box.innerHTML = `<p class="muted">${esc(data.erro)}</p>`; return; }
-      const list = data.resultado?.bins || [];
-      box.innerHTML = `<table><thead><tr><th>BIN</th><th>Banco</th><th>Bandeira</th><th>Tipo</th><th>Nível</th></tr></thead><tbody>${list
-        .map((b) => `<tr style="cursor:pointer;" onclick="document.getElementById('bin-input').value='${esc(b.bin)}'">
-          <td><code>${esc(b.bin)}</code></td><td>${esc(b.banco)}</td><td>${esc(b.bandeira)}</td><td>${esc(b.tipo)}</td><td>${esc(b.nivel)}</td>
-        </tr>`).join("")}</tbody></table>`;
-    }
-    document.getElementById("bin-filter-input").addEventListener("input", loadBinCatalog);
-    document.getElementById("bin-refresh-btn").addEventListener("click", loadBinCatalog);
-    document.getElementById("bin-demo-btn").addEventListener("click", () => {
-      document.getElementById("bin-input").value = "516292";
-      document.getElementById("claimed-bank").value = "Nubank";
-      document.getElementById("claimed-scheme").value = "Mastercard";
-      document.getElementById("claimed-level").value = "Gold";
-      document.getElementById("test-pan").value = "4111111111111111";
-    });
-    document.getElementById("bin-lookup-only-btn").addEventListener("click", async () => {
-      const bin = document.getElementById("bin-input").value.trim();
-      const out = document.getElementById("bin-flow-output");
-      if (!bin) return;
-      const { status, data } = await apiFetch(`/api/bin/${encodeURIComponent(bin)}`);
-      out.innerHTML = data.ok ? renderStructured("bin", data.resultado) : `<div class="notice err">HTTP ${status}: ${esc(data.erro)}</div>`;
-    });
-    document.getElementById("bin-flow-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const out = document.getElementById("bin-flow-output");
-      const payload = {
-        bin: document.getElementById("bin-input").value.trim(),
-        claimed_bank: document.getElementById("claimed-bank").value.trim() || undefined,
-        claimed_scheme: document.getElementById("claimed-scheme").value.trim() || undefined,
-        claimed_level: document.getElementById("claimed-level").value.trim() || undefined,
-        test_pan: document.getElementById("test-pan").value.trim() || undefined,
-      };
-      const { status, data } = await apiFetch("/api/security/flow", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      if (!data.ok) {
-        out.innerHTML = `<div class="notice err">HTTP ${status}: ${esc(data.erro)} ${esc(data.detalhe || "")}</div>`;
-        return;
-      }
-      const r = data.resultado;
-      let html = renderStructured("bin", r.metadados_bin);
-      if (r.consistencia?.verificado) {
-        html += `<div class="section-title">Consistência (${r.consistencia.tudo_bate ? "Tudo bate" : "Divergência"})</div>
-        <table><thead><tr><th>Campo</th><th>Informado</th><th>Catálogo</th><th>Bate?</th></tr></thead><tbody>${r.consistencia.comparacoes
-          .map((c) => `<tr><td>${esc(c.campo)}</td><td>${esc(c.informado)}</td><td>${esc(c.catalogo)}</td><td>${c.bate ? "✓ Sim" : "✕ Não"}</td></tr>`)
-          .join("")}</tbody></table>`;
-      }
-      if (r.luhn_teste) {
-        html += `<div class="section-title">Luhn (Teste)</div>` + renderKv([
-          ["Válido (mod 10)", r.luhn_teste.valid ? "Sim" : "Não"],
-          ["Dígito inform.", r.luhn_teste.check_digit],
-          ["Dígito esperado", r.luhn_teste.expected_check_digit],
+    $("#btn-nfe-run").addEventListener("click", async () => {
+      const valor = $("#nfe-input").value.replace(/\D/g, "");
+      $("#nfe-out").innerHTML = loadingHtml("Decodificando chave NF-e...");
+      try {
+        const res = await apiFetch("/api/validar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ tipo: "nfe", valor })
+        });
+        const r = res.resultado;
+        let html = `<div class="alert-line ${r.valido ? "ok" : "critico"}"><span class="badge ${r.valido ? "ok" : "critico"}">${r.valido ? "CHAVE VÁLIDA (DV OK)" : "DV INVÁLIDO"}</span><span>DV informado: <strong class="mono">${esc(r.dv_informado)}</strong> · Esperado: <strong class="mono">${esc(r.dv_calculado)}</strong></span></div>`;
+        html += renderKV([
+          ["UF Emissora", `${r.uf} (código ${r.uf_codigo})`],
+          ["Competência (AAMM)", r.ano_mes, true],
+          ["CNPJ Emitente", r.cnpj_emitente, true],
+          ["Modelo", `${r.modelo} (${r.modelo_codigo})`],
+          ["Série / Número", `Série ${r.serie} · Nº ${r.numero}`, true],
+          ["Tipo Emissão", r.tipo_emissao]
         ]);
+        if (r.emitente) {
+          html += `<div class="ok-box" style="margin-top:8px;">Emitente identificado na Receita Federal: <strong>${esc(r.emitente.razao_social)}</strong> (${esc(r.emitente.situacao)})</div>`;
+        }
+        $("#nfe-out").innerHTML = html;
+      } catch (e) {
+        $("#nfe-out").innerHTML = errHtml(e);
       }
-      out.innerHTML = html;
     });
 
-    // ABA 5: BASE DE ESTUDOS
-    async function loadLocalRecords() {
-      const q = document.getElementById("local-filter-input").value.trim();
-      const box = document.getElementById("local-list");
-      const badge = document.getElementById("estudos-count-badge");
+    function mod10Boleto(str) {
+      let sum = 0, w = 2;
+      for (let i = str.length - 1; i >= 0; i--) {
+        let p = Number(str[i]) * w;
+        if (p > 9) p = Math.floor(p / 10) + (p % 10);
+        sum += p;
+        w = w === 2 ? 1 : 2;
+      }
+      const r = sum % 10;
+      return r === 0 ? 0 : 10 - r;
+    }
+
+    $("#btn-boleto-sample").addEventListener("click", () => {
+      // Construir um código de barras válido de 44 dígitos para o Banco 001 (Fator 1000 = 22/02/2025, valor R$ 150,00)
+      const beforeDv = "0019";
+      const afterDv = "100000000150001234567890123456789012345";
+      const raw43 = beforeDv + afterDv;
+      let sum = 0, w = 2;
+      for (let i = raw43.length - 1; i >= 0; i--) {
+        sum += Number(raw43[i]) * w;
+        w = w === 9 ? 2 : w + 1;
+      }
+      const rem = sum % 11;
+      const dvG = (rem === 0 || rem === 1 || rem === 10) ? 1 : 11 - rem;
+      const barcode = beforeDv + String(dvG) + afterDv;
+      const c1 = barcode.slice(0, 4) + barcode.slice(19, 24);
+      const c2 = barcode.slice(24, 34);
+      const c3 = barcode.slice(34, 44);
+      const line47 = c1 + mod10Boleto(c1) + c2 + mod10Boleto(c2) + c3 + mod10Boleto(c3) + dvG + barcode.slice(5, 19);
+      $("#boleto-input").value = line47;
+    });
+
+    $("#btn-boleto-run").addEventListener("click", async () => {
+      const valor = $("#boleto-input").value.replace(/\D/g, "");
+      $("#boleto-out").innerHTML = loadingHtml("Validando linha digitável FEBRABAN...");
+      try {
+        const res = await apiFetch("/api/validar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ tipo: "boleto", valor })
+        });
+        const r = res.resultado;
+        const html = `
+          <div class="alert-line ${r.valido ? "ok" : "critico"}">
+            <span class="badge ${r.valido ? "ok" : "critico"}">${r.valido ? "BOLETO VÁLIDO (DVs OK)" : "BOLETO INVÁLIDO"}</span>
+            <span>Campo 1: ${r.checks?.campo1 ? "OK" : "ERRO"} · Campo 2: ${r.checks?.campo2 ? "OK" : "ERRO"} · Campo 3: ${r.checks?.campo3 ? "OK" : "ERRO"} · DV Geral: ${r.checks?.dv_geral ? "OK" : "ERRO"}</span>
+          </div>
+          ${renderKV([
+            ["Banco Emissor", `${r.banco_codigo} — ${r.banco_completo || r.banco_nome || "Banco COMPE"}`],
+            ["Valor Nominal", r.valor ? fmtBRL(r.valor) : "Sem valor definido (R$ 0,00)"],
+            ["Vencimento", r.vencimento || "Contra apresentação"],
+            ["Fator Vencimento", r.fator_vencimento, true],
+            ["Código de Barras (44d)", r.codigo_barras, true]
+          ])}
+        `;
+        $("#boleto-out").innerHTML = html;
+      } catch (e) {
+        $("#boleto-out").innerHTML = errHtml(e);
+      }
+    });
+
+    $("#btn-pix-run").addEventListener("click", async () => {
+      $("#pix-out").innerHTML = loadingHtml("Calculando EMV + CRC16...");
+      try {
+        const res = await apiFetch("/api/validar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            tipo: "pix",
+            chave: $("#pix-chave").value.trim(),
+            nome: $("#pix-nome").value.trim(),
+            cidade: $("#pix-cidade").value.trim(),
+            valor: $("#pix-valor").value.trim(),
+            txid: $("#pix-txid").value.trim() || "***"
+          })
+        });
+        const r = res.resultado;
+        $("#pix-out").innerHTML = `
+          <div class="ok-box">
+            <div class="row" style="justify-content:space-between; margin-bottom:6px;">
+              <strong>Payload PIX Copia e Cola (EMV BCB · CRC16: <span class="mono">${esc(r.crc16)}</span>)</strong>
+              <button class="btn primary sm" id="btn-pix-copy" type="button">Copiar Código PIX</button>
+            </div>
+            <pre class="json" style="margin:0; white-space:pre-wrap; word-break:break-all;">${esc(r.payload)}</pre>
+          </div>
+        `;
+        $("#btn-pix-copy").addEventListener("click", () => {
+          navigator.clipboard?.writeText(r.payload);
+          $("#btn-pix-copy").textContent = "Copiado!";
+        });
+      } catch (e) {
+        $("#pix-out").innerHTML = errHtml(e);
+      }
+    });
+
+    $("#btn-doc-run").addEventListener("click", async () => {
+      const tipo = $("#doc-tipo").value;
+      const valor = $("#doc-input").value.trim();
+      $("#doc-out").innerHTML = loadingHtml("Validando dígitos verificadores...");
+      try {
+        const res = await apiFetch("/api/validar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ tipo, valor })
+        });
+        const r = res.resultado;
+        let html = `<div class="alert-line ${r.valido ? "ok" : "critico"}">
+          <span class="badge ${r.valido ? "ok" : "critico"}">${r.valido ? `${tipo.toUpperCase()} VÁLIDO` : `${tipo.toUpperCase()} INVÁLIDO`}</span>
+          <span class="mono">${esc(r.formatado || valor)}</span>
+          ${r.valido && tipo === "cnpj" ? `<button class="btn ghost sm" id="btn-open-dossie-from-doc" type="button">Abrir Dossiê CNPJ</button>` : ""}
+        </div>`;
+        $("#doc-out").innerHTML = html;
+        const btnOpen = $("#btn-open-dossie-from-doc");
+        if (btnOpen) btnOpen.addEventListener("click", () => runDossie(valor));
+      } catch (e) {
+        $("#doc-out").innerHTML = errHtml(e);
+      }
+    });
+
+    // ---------- ABA 2: BLOCOS DE CONSULTA ----------
+    function renderBlockOutput(type, data) {
+      const r = data.resultado || data;
+      let html = "";
+      if (type === "cep") {
+        html = renderKV([
+          ["CEP", r.cep, true],
+          ["Logradouro", r.logradouro],
+          ["Bairro", r.bairro],
+          ["Cidade / UF", `${r.cidade || r.localidade}/${r.uf}`],
+          ["IBGE", r.ibge, true],
+          ["DDD", r.ddd, true]
+        ]);
+      } else if (type === "cnpj") {
+        const end = r.endereco || {};
+        const cnae = r.cnae_principal || {};
+        html = renderKV([
+          ["Razão Social", r.razao_social || r.nome],
+          ["Situação", r.situacao],
+          ["CNAE", cnae.descricao || r.cnae_fiscal_descricao || r.cnae],
+          ["Município / UF", `${end.municipio || r.municipio || "—"}/${end.uf || r.uf || "—"}`],
+          ["Capital", fmtBRL(r.capital_social)],
+          ["Inscrições Est.", (r.inscricoes_estaduais || []).map((x) => `${x.uf}:${x.inscricao_estadual}`).join(", ") || "Consultar no Dossiê"]
+        ]) + `<div style="margin-top:8px;"><button class="btn primary sm btn-dossie-from-block" data-cnpj="${esc(r.cnpj)}" type="button">Abrir Dossiê Completo</button></div>`;
+      } else if (type === "bancos") {
+        const list = Array.isArray(r) ? r.slice(0, 12) : (Array.isArray(r.bancos) ? r.bancos.slice(0, 12) : [r]);
+        html = `<table class="tbl"><thead><tr><th>Código</th><th>Nome</th><th>ISPB</th></tr></thead><tbody>
+          ${list.map((b) => `<tr><td class="mono">${esc(b.codigo ?? b.code ?? "—")}</td><td>${esc(b.nome_completo || b.fullName || b.nome || b.name || "—")}</td><td class="mono">${esc(b.ispb || "—")}</td></tr>`).join("")}
+        </tbody></table>`;
+      } else if (type === "dns") {
+        const regs = r.registros || {};
+        const txts = Array.isArray(regs.txt) ? regs.txt.join(" ") : "";
+        const hasSpf = Boolean(r.spf || /v=spf1/i.test(txts));
+        const tls = r.tls || r.ssl || {};
+        html = renderKV([
+          ["Domínio", r.dominio, true],
+          ["IPv4 (A)", (regs.a || r.a || []).join(", ") || "—", true],
+          ["MX", (regs.mx || r.mx || []).map((x) => x.exchange || x).join(", ") || "—", true],
+          ["NS", (regs.ns || []).join(", ") || "—", true],
+          ["Registro / SPF", `${r.registro_br?.status || "—"} · SPF: ${hasSpf ? "Sim" : "Não"}`],
+          ["TLS/SSL", tls.valido ? `Válido (${tls.emissor || ""}) até ${tls.valido_ate || ""}` : "Inválido/Indisponível"]
+        ]);
+      } else if (type === "ip") {
+        html = renderKV([
+          ["IP", r.ip || r.query, true],
+          ["País / Cidade", `${r.pais || r.country || "—"} / ${r.cidade || r.city || "—"}`],
+          ["Provedor / Org", r.provedor || r.organizacao || r.isp || "—"],
+          ["ASN", r.asn ?? r.as ?? "—", true],
+          ["PTR Reverso", (r.ptr_reverso || []).join(", ") || "—", true]
+        ]);
+      } else if (type === "ddd") {
+        const cids = r.cidades || r.cities || [];
+        html = `<div><strong>Estado:</strong> ${esc(r.uf || r.state)} · <strong>Cidades (${cids.length}):</strong></div>
+          <p class="muted" style="margin:5px 0 0;">${esc(cids.slice(0, 24).join(", "))}${cids.length > 24 ? "..." : ""}</p>`;
+      } else if (type === "uf") {
+        const mun = r.amostra_municipios || r.municipios || [];
+        html = renderKV([["UF", r.sigla || r.estado?.sigla], ["Nome", r.nome || r.estado?.nome], ["Municípios", r.total_municipios ?? mun.length]]) +
+          `<p class="muted" style="margin-top:6px;">Amostra: ${esc(mun.slice(0, 15).map((m) => m.nome || m).join(", "))}...</p>`;
+      } else if (type === "feriados") {
+        const items = r.feriados || (Array.isArray(r) ? r : []);
+        html = `<table class="tbl"><thead><tr><th>Data</th><th>Feriado</th><th>Dia / Tipo</th></tr></thead><tbody>
+          ${items.map((f) => `<tr><td class="mono">${esc(f.date || f.data)}</td><td>${esc(f.name || f.nome)}</td><td>${esc(f.weekday || f.type || "nacional")}</td></tr>`).join("")}
+        </tbody></table>`;
+      } else if (type === "geral") {
+        const est = r.local || r.estudos || [];
+        const dest = r.wikipedia?.destaque;
+        const wkHits = Array.isArray(r.wikipedia?.resultados) ? r.wikipedia.resultados : [];
+        if (dest) {
+          html += `<div class="ok-box" style="margin-bottom:8px;"><strong>Wikipedia PT — ${esc(dest.titulo || "")}</strong><p style="margin:4px 0;">${esc(dest.extrato || dest.descricao || "")}</p><a target="_blank" rel="noopener" style="color:var(--accent); font-size:12px;" href="${esc(dest.url || "#")}">Ler artigo completo</a></div>`;
+        } else if (wkHits.length) {
+          html += wkHits.slice(0, 2).map((wk) => `<div class="ok-box" style="margin-bottom:8px;"><strong>${esc(wk.titulo || "")}</strong><p style="margin:4px 0 0;">${esc(wk.resumo_busca || "")}</p></div>`).join("");
+        }
+        if (est.length) {
+          html += `<div><strong>Guias de Estudo Relacionados (${est.length}):</strong></div><ul>${est.slice(0, 4).map((e) => `<li><strong>${esc(e.titulo)}</strong> (${esc(e.categoria)})</li>`).join("")}</ul>`;
+        }
+        if (Array.isArray(r.ncm) && r.ncm.length) {
+          html += `<div><strong>NCM Relacionados (${r.ncm.length}):</strong> ${esc(r.ncm.slice(0, 3).map((x) => `${x.codigo}: ${x.descricao}`).join(" · "))}</div>`;
+        }
+        if (!html) html = `<p class="muted">Nenhum resultado textual encontrado para este termo.</p>`;
+      } else if (type === "ncmfipe") {
+        const list = Array.isArray(r) ? r.slice(0, 15) : (r.itens || r.marcas || [r]);
+        html = `<table class="tbl"><thead><tr><th>Código</th><th>Descrição / Modelo / Valor</th></tr></thead><tbody>
+          ${list.map((x) => `<tr><td class="mono">${esc(x.codigo || x.valor || x.CodigoFipe || "—")}</td><td>${esc(x.descricao || x.nome || x.Valor || JSON.stringify(x))}</td></tr>`).join("")}
+        </tbody></table>`;
+      }
+      html += `<details><summary>Ver JSON completo</summary><pre class="json">${esc(JSON.stringify(data, null, 2))}</pre></details>`;
+      return html;
+    }
+
+    function buildBlockEndpoint(type, val) {
+      const q = encodeURIComponent(val);
+      if (type === "cep") return `/api/cep/${val.replace(/\D/g, "")}`;
+      if (type === "cnpj") return `/api/cnpj/${val.replace(/\D/g, "")}`;
+      if (type === "bancos") return /^\d{1,3}$/.test(val.trim()) ? `/api/bancos/${val.trim()}` : `/api/bancos?q=${q}`;
+      if (type === "dns") return `/api/dns/${q}`;
+      if (type === "ip") return `/api/ip/${q}`;
+      if (type === "ddd") return `/api/ddd/${val.replace(/\D/g, "")}`;
+      if (type === "uf") return `/api/uf/${encodeURIComponent(val.trim().toUpperCase())}`;
+      if (type === "feriados") return `/api/feriados/${val.replace(/\D/g, "") || "2026"}`;
+      if (type === "geral") return `/api/buscar?q=${q}&tipo=geral`;
+      if (type === "ncmfipe") {
+        const mode = $("#ncmfipe-mode").value;
+        if (mode === "fipe-marcas") return `/api/fipe/marcas/${encodeURIComponent(val.trim().toLowerCase() || "carros")}`;
+        if (mode === "fipe-preco") return `/api/fipe/preco/${encodeURIComponent(val.trim())}`;
+        return `/api/ncm?q=${q}`;
+      }
+      return `/api/buscar?q=${q}`;
+    }
+
+    async function executeBlockQuery(blockEl, customVal) {
+      const type = blockEl.dataset.block;
+      const inp = blockEl.querySelector("input");
+      const out = blockEl.querySelector(".q-block-out");
+      const val = (customVal ?? inp.value).trim();
+      if (!val) { out.innerHTML = errHtml("Informe um valor para consultar."); return; }
+      inp.value = val;
+      out.innerHTML = loadingHtml("Consultando...");
+      try {
+        const endpoint = buildBlockEndpoint(type, val);
+        const data = await apiFetch(endpoint);
+        out.innerHTML = renderBlockOutput(type, data);
+        const jumpBtn = out.querySelector(".btn-dossie-from-block");
+        if (jumpBtn) {
+          jumpBtn.addEventListener("click", () => {
+            switchTab("empresarial");
+            runDossie(jumpBtn.dataset.cnpj);
+          });
+        }
+      } catch (e) {
+        out.innerHTML = errHtml(e);
+      }
+    }
+
+    $$(".q-block").forEach((block) => {
+      const inp = block.querySelector("input");
+      block.querySelector(".block-run").addEventListener("click", () => executeBlockQuery(block));
+      block.querySelector(".block-sample").addEventListener("click", (e) => executeBlockQuery(block, e.target.dataset.sample));
+      inp.addEventListener("keydown", (e) => { if (e.key === "Enter") executeBlockQuery(block); });
+    });
+
+    // ---------- ABA 3: SCORE ----------
+    async function runScore(qVal) {
+      const q = (qVal ?? $("#score-input").value).trim();
+      if (!q) return;
+      $("#score-input").value = q;
+      $("#score-out").innerHTML = loadingHtml("Calculando score técnico/cadastral...");
+      try {
+        const data = await apiFetch(`/api/score?q=${encodeURIComponent(q)}`);
+        const r = data.resultado || data;
+        const pct = Math.min(100, Math.max(0, Number(r.score ?? 0)));
+        const precScore = data.precisao?.score ?? data.precisao ?? 100;
+        const itens = r.criterios || r.detalhes || [];
+        $("#score-out").innerHTML = `
+          <div class="grid-3" style="margin-bottom:12px;">
+            <div class="kpi"><div class="kpi-label">Score Final</div><div class="kpi-val">${esc(pct)} / 100</div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div></div>
+            <div class="kpi"><div class="kpi-label">Classificação</div><div class="kpi-val" style="font-size:16px;">${esc(r.classificacao || "—")}</div><div class="kpi-sub">Tipo detectado: ${esc(r.tipo_alvo || r.tipo || data.tipo || "—")}</div></div>
+            <div class="kpi"><div class="kpi-label">Precisão dos Dados</div><div class="kpi-val">${esc(precScore)}%</div><div class="kpi-sub">Alvo: <span class="mono">${esc(q)}</span></div></div>
+          </div>
+          ${Array.isArray(itens) && itens.length ? `<table class="tbl"><thead><tr><th>Critério</th><th>Detalhe</th><th>Pontos</th></tr></thead><tbody>
+            ${itens.map((c) => `<tr><td>${esc(c.item || c.nome || c.criterio)}</td><td>${esc(c.detalhe || c.status || "")}</td><td class="mono">${esc(c.pontos ?? c.peso ?? "")}${c.maximo ? ` / ${esc(c.maximo)}` : ""}</td></tr>`).join("")}
+          </tbody></table>` : ""}
+          <details><summary>Ver JSON completo</summary><pre class="json">${esc(JSON.stringify(data, null, 2))}</pre></details>
+        `;
+      } catch (e) {
+        $("#score-out").innerHTML = errHtml(e);
+      }
+    }
+    $("#btn-score-run").addEventListener("click", () => runScore());
+    $$(".score-sample").forEach((b) => b.addEventListener("click", () => runScore(b.dataset.q)));
+
+    // ---------- ABA 4: FOTOS PÚBLICAS ----------
+    async function runFotos(qVal) {
+      const q = (qVal ?? $("#fotos-input").value).trim();
+      if (!q) return;
+      $("#fotos-input").value = q;
+      $("#fotos-out").innerHTML = loadingHtml("Buscando imagens abertas (Openverse + Wikipedia PT)...");
+      try {
+        const data = await apiFetch(`/api/fotos?q=${encodeURIComponent(q)}`);
+        const items = data.resultado?.fotos || data.resultado?.itens || [];
+        if (!items.length) {
+          $("#fotos-out").innerHTML = `<p class="muted" style="margin-top:12px;">Nenhuma imagem pública encontrada para "${esc(q)}".</p>`;
+          return;
+        }
+        $("#fotos-out").innerHTML = `<div class="photo-grid">
+          ${items.map((f) => `<div class="photo-card">
+            <img src="${esc(f.thumb || f.thumbnail || f.url)}" alt="${esc(f.titulo || q)}" loading="lazy" />
+            <div class="photo-meta">
+              <div class="photo-title" title="${esc(f.titulo || "")}">${esc(f.titulo || "Imagem Pública")}</div>
+              <div class="muted">${esc(f.fonte || "Pública")} · ${esc(f.licenca || "Aberta")}</div>
+              <a href="${esc(f.pagina_origem || f.pagina || f.url)}" target="_blank" rel="noopener" style="color:var(--accent); font-size:11.5px;">Abrir origem</a>
+            </div>
+          </div>`).join("")}
+        </div>`;
+      } catch (e) {
+        $("#fotos-out").innerHTML = errHtml(e);
+      }
+    }
+    $("#btn-fotos-run").addEventListener("click", () => runFotos());
+    $$(".fotos-sample").forEach((b) => b.addEventListener("click", () => runFotos(b.dataset.q)));
+
+    // ---------- ABA 5: BIN & ESTUDO ----------
+    async function runBin(binVal) {
+      const bin = (binVal ?? $("#bin-input").value).replace(/\D/g, "");
+      if (bin.length < 6) { $("#bin-out").innerHTML = errHtml("Digite pelo menos 6 dígitos."); return; }
+      $("#bin-input").value = bin;
+      $("#bin-out").innerHTML = loadingHtml("Consultando metadados públicos de BIN...");
+      try {
+        const data = await apiFetch(`/api/bin/${bin}`);
+        const r = data.resultado || data;
+        $("#bin-out").innerHTML = renderKV([
+          ["BIN", r.bin || bin, true],
+          ["Bandeira / Esquema", r.bandeira || r.scheme || "—"],
+          ["Tipo", r.tipo || r.type || "—"],
+          ["Categoria / Nível", r.nivel || r.brand || "—"],
+          ["Emissor", r.banco_completo || r.banco || r.emissor || r.bank?.name || "—"],
+          ["País", r.pais || r.country?.name || "—"]
+        ]) + `<details><summary>JSON BIN</summary><pre class="json">${esc(JSON.stringify(data, null, 2))}</pre></details>`;
+      } catch (e) {
+        $("#bin-out").innerHTML = errHtml(e);
+      }
+    }
+    $("#btn-bin-run").addEventListener("click", () => runBin());
+    $$(".bin-sample").forEach((b) => b.addEventListener("click", () => runBin(b.dataset.bin)));
+
+    $("#btn-luhn-run").addEventListener("click", async () => {
+      const numero = $("#luhn-input").value.replace(/\D/g, "");
+      if (numero.length < 12) { $("#luhn-out").innerHTML = errHtml("Informe ao menos 12 dígitos para validar Luhn."); return; }
+      $("#luhn-out").innerHTML = loadingHtml("Executando Módulo-10 ISO 7812...");
+      try {
+        const data = await apiFetch(`/api/security/luhn?pan=${encodeURIComponent(numero)}`);
+        const r = data.resultado || data;
+        $("#luhn-out").innerHTML = `<div class="alert-line ${r.valid ? "ok" : "critico"}">
+          <span class="badge ${r.valid ? "ok" : "critico"}">${r.valid ? "LUHN VÁLIDO" : "LUHN INVÁLIDO"}</span>
+          <span>Mascarado: <span class="mono">${esc(r.masked || "—")}</span> · Comprimento: <span class="mono">${esc(r.length ?? numero.length)}</span> · DV informado: <span class="mono">${esc(r.check_digit)}</span> (esperado: <span class="mono">${esc(r.expected_check_digit)}</span>)</span>
+        </div>`;
+      } catch (e) {
+        $("#luhn-out").innerHTML = errHtml(e);
+      }
+    });
+
+    function renderBinsCatalog(filter = "") {
+      const q = filter.toLowerCase().trim();
+      const list = state.binsCache.filter((b) => !q || JSON.stringify(b).toLowerCase().includes(q));
+      $("#bins-catalog").innerHTML = `<table class="tbl"><thead><tr><th>BIN</th><th>Bandeira</th><th>Emissor</th><th>Tipo / Nível</th><th>País</th></tr></thead><tbody>
+        ${list.map((b) => `<tr><td class="mono"><button class="chip bin-pick" data-bin="${esc(b.bin)}" type="button">${esc(b.bin)}</button></td><td>${esc(b.bandeira)}</td><td>${esc(b.banco_completo || b.banco || b.emissor || "—")}</td><td>${esc(b.tipo)} · ${esc(b.nivel || "—")}</td><td>${esc(b.pais)}</td></tr>`).join("")}
+      </tbody></table>`;
+      $$(".bin-pick").forEach((btn) => btn.addEventListener("click", () => runBin(btn.dataset.bin)));
+    }
+    async function loadBinsCatalog() {
+      try {
+        const data = await apiFetch("/api/bins");
+        state.binsCache = data.resultado?.bins || data.resultado?.itens || [];
+        renderBinsCatalog($("#bins-filter").value);
+      } catch (e) {
+        $("#bins-catalog").innerHTML = errHtml(e);
+      }
+    }
+    $("#bins-filter").addEventListener("input", (e) => renderBinsCatalog(e.target.value));
+
+    // ---------- ABA 6: BASE DE ESTUDOS ----------
+    let currentEstudoCat = "";
+    async function loadEstudos() {
+      const q = $("#estudos-q").value.trim();
       const params = new URLSearchParams();
       if (q) params.set("q", q);
-      if (activeStudyCategory) params.set("categoria", activeStudyCategory);
-      const { data } = await apiFetch(`/api/registros?${params.toString()}`);
-      if (!data.ok) { box.innerHTML = `<p class="muted">${esc(data.erro)}</p>`; return; }
-      const items = data.resultado?.registros || [];
-      badge.textContent = `${items.length} tema(s)`;
-      if (!items.length) { box.innerHTML = `<p class="muted">Nenhum tema encontrado.</p>`; return; }
-      box.innerHTML = items.map((rec) => `
-        <div class="kv" style="margin-bottom:10px;">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-            <div>
-              <div class="k">
-                ${esc(rec.categoria)} · ${(rec.tags || []).map(esc).join(", ")}
-                ${rec.relevancia_score ? `<span class="badge ok" style="margin-left:6px;">Relevância ${esc(rec.relevancia_score)}%</span>` : ""}
+      if (currentEstudoCat) params.set("categoria", currentEstudoCat);
+      $("#estudos-list").innerHTML = loadingHtml("Carregando base de estudos...");
+      try {
+        const data = await apiFetch(`/api/registros?${params.toString()}`);
+        state.estudosData = data.resultado?.registros || data.resultado?.itens || [];
+        if (!state.estudosData.length) {
+          $("#estudos-list").innerHTML = `<p class="muted">Nenhum guia encontrado para esse filtro.</p>`;
+          return;
+        }
+        $("#estudos-list").innerHTML = state.estudosData.map((item) => `
+          <article class="study-card">
+            <div class="row" style="justify-content:space-between;">
+              <div class="row">
+                <span class="badge ok">${esc(item.categoria)}</span>
+                ${item.relevancia_score != null ? `<span class="badge gold">Relevância ${esc(item.relevancia_score)}</span>` : ""}
               </div>
-              <div class="v">${esc(rec.titulo)}</div>
+              <button class="btn danger sm btn-del-estudo" data-id="${esc(item.id)}" type="button">Excluir</button>
             </div>
-            <button type="button" class="danger" data-del-id="${esc(rec.id)}">Excluir</button>
-          </div>
-          <p style="margin:6px 0 0;font-size:0.86rem;">${esc(rec.conteudo)}</p>
-        </div>
-      `).join("");
+            <strong style="font-size:14px;">${esc(item.titulo)}</strong>
+            <div class="muted">${esc(item.conteudo || item.resumo || "")}</div>
+            ${Array.isArray(item.tags) && item.tags.length ? `<div class="chips">${item.tags.map((t) => `<span class="badge">#${esc(t)}</span>`).join("")}</div>` : ""}
+          </article>
+        `).join("");
+        $$(".btn-del-estudo").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            try {
+              await apiFetch(`/api/registros/${encodeURIComponent(btn.dataset.id)}`, { method: "DELETE" });
+              loadEstudos();
+            } catch (e) {
+              alert(e.message);
+            }
+          });
+        });
+      } catch (e) {
+        $("#estudos-list").innerHTML = errHtml(e);
+      }
     }
-    document.getElementById("cat-chips").addEventListener("click", (e) => {
-      const chip = e.target.closest(".chip");
-      if (!chip) return;
-      document.querySelectorAll("#cat-chips .chip").forEach((c) => c.classList.remove("active"));
-      chip.classList.add("active");
-      activeStudyCategory = chip.dataset.cat || "";
-      loadLocalRecords();
-    });
-    document.getElementById("local-list").addEventListener("click", async (e) => {
-      const btn = e.target.closest("[data-del-id]");
-      if (!btn) return;
-      await apiFetch(`/api/registros/${encodeURIComponent(btn.dataset.delId)}`, { method: "DELETE" });
-      loadLocalRecords();
-    });
-    document.getElementById("local-refresh-btn").addEventListener("click", loadLocalRecords);
-    document.getElementById("local-filter-input").addEventListener("input", loadLocalRecords);
-    document.getElementById("local-create-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const msg = document.getElementById("local-create-msg");
-      const { data } = await apiFetch("/api/registros", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          titulo: document.getElementById("rec-titulo").value,
-          categoria: document.getElementById("rec-categoria").value,
-          tags: document.getElementById("rec-tags").value,
-          conteudo: document.getElementById("rec-conteudo").value,
-        }),
+    $("#btn-estudos-run").addEventListener("click", loadEstudos);
+    $("#estudos-q").addEventListener("keydown", (e) => { if (e.key === "Enter") loadEstudos(); });
+    $$("#estudos-cats .chip").forEach((c) => {
+      c.addEventListener("click", () => {
+        $$("#estudos-cats .chip").forEach((x) => x.classList.toggle("active", x === c));
+        currentEstudoCat = c.dataset.cat;
+        loadEstudos();
       });
-      if (data.ok) {
-        msg.textContent = "Anotação salva na base de estudos.";
-        e.target.reset();
-        loadLocalRecords();
-      } else {
-        msg.textContent = data.erro || "Falha ao salvar.";
+    });
+    $("#btn-estudos-export").addEventListener("click", () => {
+      downloadText("consulta-br-base-estudos.json", JSON.stringify(state.estudosData, null, 2), "application/json;charset=utf-8");
+    });
+    $("#btn-estudos-add").addEventListener("click", async () => {
+      const titulo = $("#add-titulo").value.trim();
+      const categoria = $("#add-cat").value.trim() || "Geral";
+      const tags = $("#add-tags").value.split(",").map((s) => s.trim()).filter(Boolean);
+      const conteudo = $("#add-conteudo").value.trim();
+      if (!titulo || !conteudo) {
+        $("#estudos-add-msg").innerHTML = errHtml("Preencha título e conteúdo.");
+        return;
+      }
+      try {
+        await apiFetch("/api/registros", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ titulo, categoria, tags, conteudo })
+        });
+        $("#estudos-add-msg").innerHTML = `<div class="ok-box">Guia adicionado com sucesso!</div>`;
+        $("#add-titulo").value = ""; $("#add-conteudo").value = ""; $("#add-tags").value = "";
+        loadEstudos();
+      } catch (e) {
+        $("#estudos-add-msg").innerHTML = errHtml(e);
       }
     });
 
-    // ABA 6: MERCADO & API
-    async function loadMercado() {
-      const [cRes, tRes] = await Promise.all([apiFetch("/api/cambio"), apiFetch("/api/taxas")]);
-      const cBox = document.getElementById("cambio-cards");
-      const tBox = document.getElementById("taxas-cards");
-      cBox.innerHTML = cRes.data.ok
-        ? (cRes.data.resultado.moedas || []).map((m) => `<div class="kv"><div class="k">${esc(m.par)} · ${m.variacao_pct >= 0 ? "+" : ""}${esc(m.variacao_pct)}%</div><div class="v">${esc(fmtMoney(m.compra))}</div></div>`).join("")
-        : `<p class="muted">${esc(cRes.data.erro)}</p>`;
-      tBox.innerHTML = tRes.data.ok
-        ? (tRes.data.resultado.taxas || []).map((t) => `<div class="kv"><div class="k">${esc(t.nome)}</div><div class="v">${esc(t.valor)}% a.a.</div></div>`).join("")
-        : `<p class="muted">${esc(tRes.data.erro)}</p>`;
+    // ---------- ABA 7: MERCADO & ATUALIZAÇÕES ----------
+    async function loadBcb() {
+      $("#bcb-out").innerHTML = loadingHtml("Consultando Banco Central (SGS)...");
+      try {
+        const data = await apiFetch("/api/bcb");
+        const inds = data.resultado?.indicadores || [];
+        $("#bcb-out").innerHTML = `<div class="grid-4">
+          ${inds.map((i) => `<div class="kpi">
+            <div class="kpi-label">${esc(i.nome)} (SGS ${esc(i.serie_sgs)})</div>
+            <div class="kpi-val">${esc(i.valor_atual ?? "—")} <span style="font-size:12px; color:var(--text-soft);">${esc(i.unidade || "")}</span></div>
+            <div class="kpi-sub">Ref: ${esc(i.data_referencia || "—")}</div>
+          </div>`).join("")}
+        </div>
+        <details><summary>Histórico recente das séries BCB</summary>
+          <div class="grid-2" style="margin-top:8px;">
+            ${inds.map((i) => `<div class="kpi"><div class="kpi-label">${esc(i.nome)}</div>
+              <table class="tbl"><thead><tr><th>Data</th><th>Valor</th></tr></thead><tbody>
+                ${(i.historico || []).map((h) => `<tr><td class="mono">${esc(h.data)}</td><td class="mono">${esc(h.valor)}</td></tr>`).join("")}
+              </tbody></table>
+            </div>`).join("")}
+          </div>
+        </details>`;
+      } catch (e) {
+        $("#bcb-out").innerHTML = errHtml(e);
+      }
     }
 
+    async function loadCambio() {
+      $("#cambio-out").innerHTML = loadingHtml("Carregando cotações...");
+      try {
+        const data = await apiFetch("/api/cambio");
+        const pares = data.resultado?.moedas || data.resultado?.cotacoes || [];
+        state.cambioRates = {};
+        if (Array.isArray(pares)) {
+          pares.forEach((p) => { state.cambioRates[String(p.codigo || p.code || "").replace("BRL", "")] = Number(p.compra || p.bid || p.valor); });
+          $("#cambio-out").innerHTML = `<table class="tbl"><thead><tr><th>Par</th><th>Compra</th><th>Venda</th><th>Variação</th></tr></thead><tbody>
+            ${pares.map((p) => `<tr><td class="mono"><strong>${esc(p.par || p.codigo || p.code)}</strong></td><td class="mono">${esc(fmtBRL(p.compra || p.bid))}</td><td class="mono">${esc(fmtBRL(p.venda || p.ask))}</td><td><span class="badge ${Number(p.variacao_pct ?? p.variacao ?? p.pctChange ?? 0) >= 0 ? "ok" : "err"}">${esc(Number(p.variacao_pct ?? p.variacao ?? 0).toFixed(2))}%</span></td></tr>`).join("")}
+          </tbody></table>`;
+        } else {
+          $("#cambio-out").innerHTML = `<pre class="json">${esc(JSON.stringify(data, null, 2))}</pre>`;
+        }
+      } catch (e) {
+        $("#cambio-out").innerHTML = errHtml(e);
+      }
+    }
+
+    $("#btn-calc-run").addEventListener("click", () => {
+      const val = Number(String($("#calc-valor").value).replace(",", "."));
+      const moeda = $("#calc-moeda").value;
+      const taxa = state.cambioRates[moeda];
+      if (!Number.isFinite(val) || !taxa) {
+        $("#calc-out").innerHTML = errHtml("Atualize o câmbio e informe um número válido.");
+        return;
+      }
+      $("#calc-out").innerHTML = `<div class="ok-box"><strong>${esc(val)} ${esc(moeda)}</strong> = <strong>${esc(fmtBRL(val * taxa))}</strong> (taxa ${esc(fmtBRL(taxa))})</div>`;
+    });
+
+    function renderAtualizacoes(data) {
+      const r = data.resultado || {};
+      const t = r.totais || {};
+      const novs = Array.isArray(r.novidades) ? r.novidades : [];
+      $("#updates-out").innerHTML = `
+        ${renderKV([
+          ["Versão da Central", r.versao_atual || r.versao || "3.0.0", true],
+          ["Última Sincronização", r.ultima_sincronizacao || "Ainda não sincronizado", true],
+          ["Guias de Estudo", t.guias_estudo ?? 26],
+          ["Bancos COMPE", t.bancos ?? "—"],
+          ["Catálogo BIN BR", t.bins_catalogo ?? 32],
+          ["Fontes Online", r.fontes_online ?? "—"]
+        ])}
+        ${novs.length ? `<div style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
+          ${novs.map((n) => typeof n === "string"
+            ? `<div class="muted">• ${esc(n)}</div>`
+            : `<div class="kv-item"><div class="kv-k">v${esc(n.versao || "")} — ${esc(n.titulo || "")}</div><ul style="margin:4px 0 0 18px; font-size:12px; color:var(--text-soft);">${(n.itens || []).map((i) => `<li>${esc(i)}</li>`).join("")}</ul></div>`).join("")}
+        </div>` : ""}
+      `;
+    }
+
+    async function loadAtualizacoes() {
+      try {
+        const data = await apiFetch("/api/atualizacoes");
+        renderAtualizacoes(data);
+      } catch (e) {
+        $("#updates-out").innerHTML = errHtml(e);
+      }
+    }
+
+    $("#btn-sync-now").addEventListener("click", async () => {
+      $("#updates-out").innerHTML = loadingHtml("Sincronizando todas as bases oficiais (COMPE, BCB SGS, Câmbio, Saúde)...");
+      try {
+        const data = await apiFetch("/api/atualizacoes/sync", { method: "POST" });
+        renderAtualizacoes(data);
+        loadBcb();
+        loadCambio();
+        loadFontes();
+      } catch (e) {
+        $("#updates-out").innerHTML = errHtml(e);
+      }
+    });
+
     async function loadFontes() {
-      const box = document.getElementById("fontes-table");
-      box.innerHTML = `<p class="muted">Testando provedores externos...</p>`;
-      const { data } = await apiFetch("/api/fontes");
-      if (!data.ok) { box.innerHTML = `<p class="muted">${esc(data.erro)}</p>`; return; }
-      const list = data.resultado?.fontes || [];
-      box.innerHTML = `<table><thead><tr><th>Fonte</th><th>Categoria</th><th>Status</th><th>HTTP</th><th>Latência</th></tr></thead><tbody>${list
-        .map((f) => `<tr><td>${esc(f.nome)}</td><td>${esc(f.categoria)}</td><td><span class="badge ${f.status === "online" ? "ok" : "warn"}">${esc(f.status)}</span></td><td><code>${esc(f.http)}</code></td><td>${esc(f.latencia_ms)} ms</td></tr>`)
-        .join("")}</tbody></table>`;
+      $("#fontes-out").innerHTML = loadingHtml("Verificando provedores...");
+      try {
+        const data = await apiFetch("/api/fontes");
+        const list = data.resultado?.fontes || [];
+        $("#fontes-out").innerHTML = `<table class="tbl"><thead><tr><th>Fonte</th><th>Status</th><th>Latência</th></tr></thead><tbody>
+          ${list.map((f) => {
+            const online = f.status === "online" || f.ok === true;
+            return `<tr><td><strong>${esc(f.nome)}</strong><div class="muted">${esc(f.categoria || "")}</div></td><td><span class="badge ${online ? "ok" : "err"}">${online ? `ONLINE (${esc(f.http ?? 200)})` : "FALHA"}</span></td><td class="mono">${esc(f.latencia_ms ?? "—")} ms</td></tr>`;
+          }).join("")}
+        </tbody></table>`;
+      } catch (e) {
+        $("#fontes-out").innerHTML = errHtml(e);
+      }
     }
 
     async function loadStats() {
-      const kpis = document.getElementById("stats-kpis");
-      const recent = document.getElementById("stats-recent");
-      const { data } = await apiFetch("/api/stats");
-      if (!data.ok) { kpis.innerHTML = `<p class="muted">${esc(data.erro)}</p>`; return; }
-      kpis.innerHTML = `
-        <div class="kpi"><div class="num">${esc(data.totalRequests)}</div><div class="lbl">Requisições</div></div>
-        <div class="kpi"><div class="num">${esc(data.cache?.hitRate ?? 0)}%</div><div class="lbl">Hit-Rate Cache</div></div>
-        <div class="kpi"><div class="num">${esc(data.cache?.size ?? 0)}</div><div class="lbl">Itens em Cache</div></div>
-        <div class="kpi"><div class="num">${esc(data.errors)}</div><div class="lbl">Erros (4xx/5xx)</div></div>
-      `;
-      const list = data.recent || [];
-      recent.innerHTML = list.length
-        ? `<table><thead><tr><th>Hora</th><th>Tipo</th><th>Consulta</th><th>Status</th><th>Cache</th><th>Tempo</th></tr></thead><tbody>${list
-            .map((r) => `<tr><td>${esc(r.timestamp.slice(11, 19))}</td><td>${esc(r.tipo)}</td><td><code>${esc(r.query)}</code></td><td>${esc(r.status)}</td><td>${esc(r.cache)}</td><td>${esc(r.durationMs)} ms</td></tr>`)
-            .join("")}</tbody></table>`
-        : `<p class="muted">Nenhuma consulta registrada ainda.</p>`;
+      try {
+        const data = await apiFetch("/api/stats");
+        const r = data.resultado || data;
+        const c = r.cache || {};
+        $("#stats-out").innerHTML = renderKV([
+          ["Total de Requisições", r.totalRequests ?? r.total_requisicoes ?? 0, true],
+          ["Cache Hits / Taxa", `${c.hits ?? 0} (${c.hitRate ?? 0}%)`, true],
+          ["Itens em Cache", `${c.size ?? 0} / ${c.maxSize ?? 1000}`, true],
+          ["Uptime (s)", r.uptimeSec ?? r.uptime_s ?? 0, true]
+        ]);
+      } catch (e) {
+        $("#stats-out").innerHTML = errHtml(e);
+      }
     }
 
-    document.getElementById("mercado-refresh-btn").addEventListener("click", loadMercado);
-    document.getElementById("fontes-refresh-btn").addEventListener("click", loadFontes);
-    document.getElementById("stats-refresh-btn").addEventListener("click", loadStats);
-    document.getElementById("ncm-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const q = document.getElementById("ncm-input").value.trim();
-      const box = document.getElementById("mercado-extra-out");
-      if (!q) return;
-      const { data } = await apiFetch(`/api/ncm?q=${encodeURIComponent(q)}`);
-      box.innerHTML = data.ok ? renderStructured("ncm", data.resultado) : `<div class="notice err">${esc(data.erro)}</div>`;
-    });
-    document.getElementById("fipe-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const tipo = document.getElementById("fipe-tipo").value;
-      const cod = document.getElementById("fipe-codigo").value.trim();
-      const box = document.getElementById("mercado-extra-out");
-      if (cod) {
-        const { data } = await apiFetch(`/api/fipe/preco/${encodeURIComponent(cod)}`);
-        box.innerHTML = data.ok ? renderStructured("fipe", data.resultado) : `<div class="notice err">${esc(data.erro)}</div>`;
-      } else {
-        const { data } = await apiFetch(`/api/fipe/marcas/${encodeURIComponent(tipo)}`);
-        if (!data.ok) { box.innerHTML = `<div class="notice err">${esc(data.erro)}</div>`; return; }
-        box.innerHTML = `<table><thead><tr><th>Código</th><th>Marca (${esc(tipo)})</th></tr></thead><tbody>${(data.resultado.marcas || [])
-          .slice(0, 40)
-          .map((m) => `<tr><td><code>${esc(m.valor)}</code></td><td>${esc(m.nome)}</td></tr>`).join("")}</tbody></table>`;
-      }
-    });
+    function loadMercadoAll() {
+      loadBcb();
+      loadCambio();
+      loadAtualizacoes();
+      loadFontes();
+      loadStats();
+    }
 
-    document.getElementById("api-key-input").value = activeApiKey;
-    document.getElementById("save-api-key-btn").addEventListener("click", () => {
-      activeApiKey = document.getElementById("api-key-input").value.trim();
-      sessionStorage.setItem("api_consulta_key", activeApiKey);
-      checkHealth();
-    });
+    $("#btn-bcb-refresh").addEventListener("click", loadBcb);
+    $("#btn-cambio-refresh").addEventListener("click", loadCambio);
+    $("#btn-fontes-refresh").addEventListener("click", loadFontes);
+    $("#btn-stats-refresh").addEventListener("click", loadStats);
 
-    renderHistory();
-    checkHealth();
+    loadHealth();
   </script>
 </body>
 </html>
