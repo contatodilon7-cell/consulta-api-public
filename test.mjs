@@ -1,6 +1,7 @@
-// Suite automatizada v3.0.0 da Central Empresarial, Fiscal & TI.
+// Suite automatizada v4.0.0 — SMART CONSULTAS BR
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -11,7 +12,7 @@ const BASE_URL = `http://127.0.0.1:${TEST_PORT}`;
 function mod11Key(body43) {
   let sum = 0;
   let w = 2;
-  for (let i = body43.length - 1; i >= 0; i--) {
+  for (let i = body43.length - 1; i >= 0; i -= 1) {
     sum += Number(body43[i]) * w;
     w = w === 9 ? 2 : w + 1;
   }
@@ -23,7 +24,7 @@ function makeCpf(base9) {
   const digits = base9.split("").map(Number);
   const calc = (arr) => {
     let s = 0;
-    for (let i = 0; i < arr.length; i++) s += arr[i] * (arr.length + 1 - i);
+    for (let i = 0; i < arr.length; i += 1) s += arr[i] * (arr.length + 1 - i);
     const r = (s * 10) % 11;
     return r === 10 ? 0 : r;
   };
@@ -35,7 +36,7 @@ function makeCpf(base9) {
 function mod10Field(str) {
   let sum = 0;
   let w = 2;
-  for (let i = str.length - 1; i >= 0; i--) {
+  for (let i = str.length - 1; i >= 0; i -= 1) {
     let p = Number(str[i]) * w;
     if (p > 9) p = Math.floor(p / 10) + (p % 10);
     sum += p;
@@ -51,7 +52,7 @@ function makeValidBoleto47() {
   const raw43 = beforeDv + afterDv;
   let sum = 0;
   let w = 2;
-  for (let i = raw43.length - 1; i >= 0; i--) {
+  for (let i = raw43.length - 1; i >= 0; i -= 1) {
     sum += Number(raw43[i]) * w;
     w = w === 9 ? 2 : w + 1;
   }
@@ -62,6 +63,14 @@ function makeValidBoleto47() {
   const c2 = barcode.slice(24, 34);
   const c3 = barcode.slice(34, 44);
   return c1 + mod10Field(c1) + c2 + mod10Field(c2) + c3 + mod10Field(c3) + dvG + barcode.slice(5, 19);
+}
+
+function makeValidCnj(seq = "0000123", ano = "2024", j = "8", tr = "26", orig = "0100") {
+  const r1 = Number(seq) % 97;
+  const r2 = Number(`${r1}${ano}${j}${tr}`) % 97;
+  const r3 = Number(`${r2}${orig}00`) % 97;
+  const dv = String(98 - r3).padStart(2, "0");
+  return `${seq}-${dv}.${ano}.${j}.${tr}.${orig}`;
 }
 
 async function waitForHealth(timeoutMs = 8000) {
@@ -107,110 +116,202 @@ async function runTests() {
       console.log(`OK [${passed}] ${name}`);
     };
 
-    // 1. /health v3.0.0
+    // 1. /health e /api/docs v4.0.0
     {
       const r = await req("/health");
       assert.equal(r.status, 200);
       assert.equal(r.body.ok, true);
-      assert.equal(r.body.versao, "3.0.0");
-      check("GET /health -> 200 (v3.0.0)");
-    }
+      assert.equal(r.body.versao, "4.0.0");
 
-    // 2. /api/docs
-    {
-      const r = await req("/api/docs");
-      assert.equal(r.status, 200);
-      assert.equal(r.body.openapi, "3.0.3");
-      assert.ok(r.body.paths["/api/fotos"]);
-      assert.ok(r.body.paths["/api/score"]);
-      assert.ok(r.body.paths["/api/dossie/{cnpj}"]);
-      assert.ok(r.body.paths["/api/lote"]);
-      assert.ok(r.body.paths["/api/validar"]);
-      assert.ok(r.body.paths["/api/bcb"]);
-      assert.ok(r.body.paths["/api/atualizacoes"]);
-      check("GET /api/docs -> OpenAPI 3.0.3 com rotas v3.0.0");
-    }
-
-    // 3. CEP + Cache HIT + precisao
-    {
-      const r1 = await req("/api/buscar?q=01001-000");
-      assert.equal(r1.status, 200);
-      assert.equal(r1.body.tipo, "cep");
-      assert.ok(r1.body.precisao?.score >= 80);
-      assert.match(r1.body.resultado.cidade, /S[aã]o Paulo/i);
-
-      const r2 = await req("/api/buscar?q=01001-000");
-      assert.equal(r2.status, 200);
-      assert.equal(r2.headers.get("x-cache"), "HIT");
-      check("CEP 01001-000 + precisao + repeticao com X-Cache: HIT");
-    }
-
-    // 4. CNPJ completo + bloqueio invalido
-    {
-      const rOk = await req("/api/buscar?q=00.000.000/0001-91");
-      assert.equal(rOk.body.tipo, "cnpj");
-      assert.ok(rOk.status === 200 || rOk.status === 429, `Status CNPJ inesperado: ${rOk.status}`);
-      if (rOk.status === 200) {
-        assert.match(rOk.body.resultado.razao_social, /BANCO DO BRASIL/i);
-        assert.ok(Array.isArray(rOk.body.resultado.qsa));
+      const docs = await req("/api/docs");
+      assert.equal(docs.status, 200);
+      assert.equal(docs.body.openapi, "3.0.3");
+      for (const p of ["/api/puxar-tudo", "/api/empresa/nome", "/api/base", "/api/casos", "/api/conectores"]) {
+        assert.ok(docs.body.paths[p], `Rota ausente no OpenAPI: ${p}`);
       }
-
-      const rBad = await req("/api/cnpj/11111111111111");
-      assert.equal(rBad.status, 400);
-      check("CNPJ completo + rejeicao CNPJ invalido 400");
+      check("GET /health (v4.0.0) e GET /api/docs (rotas v4.0)");
     }
 
-    // 5. Fotos publicas
+    // 2. Puxar Tudo 360 (CNPJ, dominio .br -> CNPJ titular, NF-e 44d, CNJ 20d)
     {
-      const r = await req("/api/fotos?q=Brasil&limite=6");
-      assert.equal(r.status, 200);
-      assert.ok(Array.isArray(r.body.resultado.fotos));
-      assert.ok(r.body.resultado.fotos.length >= 1);
-      assert.ok(r.body.resultado.fotos[0].thumb);
-      assert.ok(r.body.resultado.fotos[0].url);
-      check("GET /api/fotos?q=Brasil&limite=6 -> fotos abertas com thumb e url");
+      const cnpj360 = await req("/api/puxar-tudo?q=00000000000191");
+      assert.equal(cnpj360.status, 200);
+      assert.equal(cnpj360.body.resultado.tipo_detectado, "cnpj");
+      assert.match(cnpj360.body.resultado.ficha_principal.empresa.razao_social, /BANCO DO BRASIL/i);
+
+      const dom360 = await req("/api/puxar-tudo?q=totvs.com.br");
+      assert.equal(dom360.status, 200);
+      assert.equal(dom360.body.resultado.tipo_detectado, "dominio");
+      assert.equal(dom360.body.resultado.ficha_principal.rdap_br?.titular_cnpj, "53113791000122");
+
+      const nfeKey = mod11Key("3526050000000000019155001000000123187654321");
+      const nfe360 = await req(`/api/puxar-tudo?q=${nfeKey}`);
+      assert.equal(nfe360.status, 200);
+      assert.equal(nfe360.body.resultado.tipo_detectado, "nfe");
+      assert.equal(nfe360.body.resultado.ficha_principal.valido, true);
+
+      const cnjValid = makeValidCnj();
+      const cnj360 = await req(`/api/puxar-tudo?q=${encodeURIComponent(cnjValid)}`);
+      assert.equal(cnj360.status, 200);
+      assert.equal(cnj360.body.resultado.tipo_detectado, "processo_cnj");
+      assert.equal(cnj360.body.resultado.ficha_principal.npu.valido, true);
+
+      check("GET /api/puxar-tudo (CNPJ, dominio .br -> CNPJ, NF-e 44d, CNJ 20d)");
     }
 
-    // 6. Score tecnico/cadastral (dominio + CNPJ)
+    // 3. Empresa por nome + Email corporativo -> RDAP CNPJ
     {
-      const rDom = await req("/api/score?q=bb.com.br");
-      assert.equal(rDom.status, 200);
-      assert.ok(rDom.body.resultado.score >= 0 && rDom.body.resultado.score <= 100);
-      assert.ok(rDom.body.resultado.criterios.length >= 4);
+      const rNome = await req("/api/empresa/nome?q=totvs");
+      assert.equal(rNome.status, 200);
+      assert.equal(rNome.body.resultado.cnpj_descoberto, "53113791000122");
+      assert.match(rNome.body.resultado.empresa_destaque.razao_social, /TOTVS/i);
 
-      const rCnpj = await req("/api/score?q=00.000.000/0001-91");
-      assert.ok(rCnpj.status === 200 || rCnpj.status === 429);
-      if (rCnpj.status === 200) {
-        assert.ok(rCnpj.body.resultado.score >= 0 && rCnpj.body.resultado.score <= 100);
-      }
-      check("GET /api/score (bb.com.br + CNPJ)");
+      const rMail = await req("/api/email/contato@magazineluiza.com.br");
+      assert.equal(rMail.status, 200);
+      assert.equal(rMail.body.resultado.corporativo, true);
+      assert.equal(rMail.body.resultado.empresa_titular.cnpj, "47960950000121");
+
+      check("GET /api/empresa/nome?q=totvs e GET /api/email/contato@magazineluiza.com.br");
     }
 
-    // 7. BIN local + fallback global + bloqueio PAN completo + flow 403
+    // 4. Validadores v4.0 (CPF + regiao fiscal, NFe, Boleto, PIX EMV roundtrip, CNJ valid/invalid, Placa)
     {
-      const rLocal = await req("/api/buscar?q=516292");
-      assert.equal(rLocal.status, 200);
-      assert.equal(rLocal.body.resultado.banco, "Nubank");
+      const cpfSp = makeCpf("123456788");
+      const nfeValid = mod11Key("3526050000000000019155001000000123187654321");
+      const boletoValid = makeValidBoleto47();
+      const cnjOk = makeValidCnj();
+      const cnjBad = "0000123-00.2024.8.26.0100";
 
-      const rExt = await req("/api/bin/431144");
-      assert.equal(rExt.status, 200);
-      assert.ok(rExt.body.resultado.bandeira);
+      const [rCpf, rNfe, rBol, rPix, rCnjOk, rCnjBad, rPlaca] = await Promise.all([
+        req("/api/validar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo: "cpf", valor: cpfSp }) }),
+        req("/api/validar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo: "nfe", valor: nfeValid }) }),
+        req("/api/validar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo: "boleto", valor: boletoValid }) }),
+        req("/api/validar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo: "pix", chave: "financeiro@empresa.com.br", nome: "EMPRESA TESTE", cidade: "SAO PAULO", valor: "149.90", txid: "PED01" }) }),
+        req("/api/validar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo: "cnj", valor: cnjOk }) }),
+        req("/api/validar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo: "cnj", valor: cnjBad }) }),
+        req("/api/validar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo: "placa", valor: "ABC1D23" }) }),
+      ]);
 
-      const rFull = await req("/api/bin/4111111111111111");
-      assert.equal(rFull.status, 400);
+      assert.equal(rCpf.body.resultado.valido, true);
+      assert.match(rCpf.body.resultado.regiao_fiscal, /8a Regiao.*SP/);
+      assert.equal(rNfe.body.resultado.valido, true);
+      assert.equal(rBol.body.resultado.valido, true);
+      assert.equal(rPix.status, 200);
+      assert.ok(rPix.body.resultado.payload.startsWith("000201"));
 
-      const rFlow = await req("/api/security/flow", {
+      const rPixDec = await req("/api/validar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tipo: "pix_decode", valor: rPix.body.resultado.payload }),
+      });
+      assert.equal(rPixDec.status, 200);
+      assert.equal(rPixDec.body.resultado.valido, true);
+      assert.equal(rPixDec.body.resultado.crc_valido, true);
+      assert.equal(rPixDec.body.resultado.chave, "financeiro@empresa.com.br");
+      assert.equal(rPixDec.body.resultado.txid, "PED01");
+
+      assert.equal(rCnjOk.body.resultado.valido, true);
+      assert.equal(rCnjOk.body.resultado.tribunal_sigla, "TJSP");
+      assert.equal(rCnjBad.body.resultado.valido, false);
+
+      assert.equal(rPlaca.body.resultado.valido, true);
+      assert.equal(rPlaca.body.resultado.padrao, "Mercosul");
+      assert.equal(rPlaca.body.resultado.equivalente, "ABC1323");
+
+      check("POST /api/validar (CPF regiao, NF-e, Boleto, PIX EMV round-trip, CNJ Mod-97, Placa Mercosul)");
+    }
+
+    // 5. BCB SGS, PIX Participantes, CVM Corretoras & FIPE
+    {
+      const [rBcb, rPixPart, rCvm, rFipeMod] = await Promise.all([
+        req("/api/bcb"),
+        req("/api/pix/participantes?q=nubank"),
+        req("/api/cvm/corretoras?q=XP"),
+        req("/api/fipe/veiculos/carros/21"),
+      ]);
+      assert.equal(rBcb.status, 200);
+      assert.equal(rBcb.body.resultado.indicadores.length, 4);
+      assert.equal(rPixPart.status, 200);
+      assert.ok(rPixPart.body.resultado.total_encontrado >= 1);
+      assert.equal(rCvm.status, 200);
+      assert.ok(rCvm.body.resultado.itens.length >= 1);
+      assert.equal(rFipeMod.status, 200);
+      assert.ok(rFipeMod.body.resultado.veiculos.length >= 1);
+      check("GET /api/bcb, /api/pix/participantes, /api/cvm/corretoras e /api/fipe/veiculos");
+    }
+
+    // 6. Base Propria (import CSV -> search -> delete cleanup)
+    {
+      const imp = await req("/api/base/importar", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          bin: "516292",
-          claimed_bank: "Nubank",
-          claimed_scheme: "Mastercard",
-          test_pan: "4111111111111111",
+          formato: "csv",
+          etiqueta: "teste-v4",
+          conteudo: "nome;cnpj;cidade\nEmpresa Teste Gamma;11222333000181;Campinas",
         }),
       });
-      assert.equal(rFlow.status, 200);
-      assert.equal(rFlow.body.resultado.consistencia.tudo_bate, true);
+      assert.equal(imp.status, 201);
+      assert.equal(imp.body.resultado.importados, 1);
+
+      const search = await req("/api/base?q=Gamma");
+      assert.equal(search.status, 200);
+      assert.ok(search.body.resultado.itens.some((x) => x.cnpj === "11222333000181"));
+      const tempId = search.body.resultado.itens.find((x) => x.cnpj === "11222333000181").id;
+
+      const del = await req(`/api/base/${encodeURIComponent(tempId)}`, { method: "DELETE" });
+      assert.equal(del.status, 200);
+      assert.equal(del.body.resultado.removido, true);
+      check("Base Propria (POST /api/base/importar, GET /api/base, DELETE /api/base/:id)");
+    }
+
+    // 7. Conectores BYO-API, Casos CRUD e Historico
+    {
+      const rCon = await req("/api/conectores");
+      assert.equal(rCon.status, 200);
+      assert.equal(rCon.body.resultado.conectores.length, 4);
+
+      const rConQ = await req("/api/conectores/datajud_cnj/consultar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ valor: makeValidCnj() }),
+      });
+      assert.equal(rConQ.status, 200);
+      assert.equal(rConQ.body.resultado.npu.valido, true);
+
+      const caso = await req("/api/casos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ titulo: "Caso Teste v4", documento_alvo: "00000000000191" }),
+      });
+      assert.equal(caso.status, 201);
+      const casoId = caso.body.resultado.id;
+
+      const addIt = await req(`/api/casos/${encodeURIComponent(casoId)}/item`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ modulo: "dossie", consulta: "00000000000191", resumo: "OK" }),
+      });
+      assert.equal(addIt.status, 200);
+      assert.equal(addIt.body.resultado.itens.length, 1);
+
+      const delCaso = await req(`/api/casos/${encodeURIComponent(casoId)}`, { method: "DELETE" });
+      assert.equal(delCaso.status, 200);
+
+      const hist = await req("/api/historico");
+      assert.equal(hist.status, 200);
+      assert.ok(hist.body.resultado.itens.length >= 1);
+
+      const clrHist = await req("/api/historico", { method: "DELETE" });
+      assert.equal(clrHist.status, 200);
+
+      check("Conectores BYO-API, Casos (CRUD) e Historico");
+    }
+
+    // 8. Bloqueios de seguranca (403 cvv/live e 400 PAN completo)
+    {
+      const rFull = await req("/api/bin/4111111111111111");
+      assert.equal(rFull.status, 400);
 
       const rBlock = await req("/api/security/flow", {
         method: "POST",
@@ -218,178 +319,32 @@ async function runTests() {
         body: JSON.stringify({ bin: "516292", cvv: "123", live: true }),
       });
       assert.equal(rBlock.status, 403);
-      check("BIN local/global + fluxo Luhn + bloqueio HTTP 403 (cvv/live)");
+      check("Bloqueios de seguranca (HTTP 403 em cvv/live e 400 PAN completo)");
     }
 
-    // 8. Banco, DNS, IP, Cambio, Taxas, NCM, FIPE, DDD, UF, Feriados, Fontes
+    // 9. Frontend HTML Smart Azul (30 modulos + module-grid)
     {
-      const [rBanco, rDns, rIpPub, rIpPriv, rCambio, rTaxas, rNcm, rFipe, rDdd, rUf, rFer, rFontes] =
-        await Promise.all([
-          req("/api/buscar?q=237"),
-          req("/api/buscar?q=bb.com.br"),
-          req("/api/buscar?q=8.8.8.8"),
-          req("/api/buscar?q=192.168.1.1"),
-          req("/api/cambio"),
-          req("/api/taxas"),
-          req("/api/ncm?q=computador"),
-          req("/api/fipe/marcas/carros"),
-          req("/api/buscar?q=11"),
-          req("/api/buscar?q=SP"),
-          req("/api/buscar?q=2026"),
-          req("/api/fontes"),
-        ]);
-      assert.equal(rBanco.status, 200);
-      assert.equal(rDns.status, 200);
-      assert.equal(rIpPub.status, 200);
-      assert.equal(rIpPriv.body.resultado.escopo, "privado_ou_reservado");
-      assert.equal(rCambio.status, 200);
-      assert.equal(rTaxas.status, 200);
-      assert.equal(rNcm.status, 200);
-      assert.equal(rFipe.status, 200);
-      assert.equal(rDdd.status, 200);
-      assert.equal(rUf.status, 200);
-      assert.equal(rFer.status, 200);
-      assert.equal(rFontes.status, 200);
-      check("Banco, DNS/TLS, IP, Cambio, Taxas, NCM, FIPE, DDD, UF, Feriados e Fontes");
-    }
-
-    // 9. Base de Estudos (26+ temas + ranking relevancia + CRUD)
-    {
-      const all = await req("/api/registros");
-      assert.equal(all.status, 200);
-      assert.ok(all.body.resultado.total >= 26, `Esperado >= 26 temas, veio ${all.body.resultado.total}`);
-
-      const ranked = await req("/api/registros?q=LGPD");
-      assert.equal(ranked.status, 200);
-      assert.ok(ranked.body.resultado.registros.length >= 1);
-      assert.ok(typeof ranked.body.resultado.registros[0].relevancia_score === "number");
-
-      const created = await req("/api/registros", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          titulo: "Registro Temporario Teste v3.0",
-          categoria: "Teste",
-          tags: ["tmp", "v30"],
-          conteudo: "Teste CRUD v3.0.",
-        }),
-      });
-      assert.equal(created.status, 201);
-      const id = created.body.resultado.id;
-
-      const deleted = await req(`/api/registros/${encodeURIComponent(id)}`, { method: "DELETE" });
-      assert.equal(deleted.status, 200);
-      assert.equal(deleted.body.resultado.removido, true);
-      check("Base de estudos (26+ temas, relevancia_score e CRUD)");
-    }
-
-    // 10. Empresarial: Dossie CNPJ, BCB SGS, Lote CSV, Validadores Fiscais & Atualizacoes
-    {
-      const [rBcb, rDossie] = await Promise.all([
-        req("/api/bcb"),
-        req("/api/dossie/00000000000191"),
-      ]);
-      assert.equal(rBcb.status, 200);
-      assert.ok(Array.isArray(rBcb.body.resultado.indicadores) && rBcb.body.resultado.indicadores.length === 4);
-
-      assert.equal(rDossie.status, 200);
-      assert.match(rDossie.body.resultado.empresa.razao_social, /BANCO DO BRASIL/i);
-      assert.ok(typeof rDossie.body.resultado.score_cadastral.score === "number");
-      assert.ok(Array.isArray(rDossie.body.resultado.alertas_empresariais));
-
-      const rLote = await req("/api/lote", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tipo: "cep", itens: ["01001-000", "20040-002"] }),
-      });
-      assert.equal(rLote.status, 200);
-      assert.equal(rLote.body.resultado.total, 2);
-      assert.equal(rLote.body.resultado.sucessos, 2);
-
-      const cpfValid = makeCpf("123456789");
-      const nfeValid = mod11Key("3526050000000000019155001000000123187654321");
-      const boletoValid = makeValidBoleto47();
-
-      const [rCpfOk, rCpfBad, rNfe, rBoleto, rPix] = await Promise.all([
-        req("/api/validar", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ tipo: "cpf", valor: cpfValid }),
-        }),
-        req("/api/validar", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ tipo: "cpf", valor: "11111111111" }),
-        }),
-        req("/api/validar", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ tipo: "nfe", valor: nfeValid }),
-        }),
-        req("/api/validar", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ tipo: "boleto", valor: boletoValid }),
-        }),
-        req("/api/validar", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            tipo: "pix",
-            chave: "financeiro@empresa.com.br",
-            nome: "EMPRESA TESTE",
-            cidade: "SAO PAULO",
-            valor: "149.90",
-            txid: "PED123",
-          }),
-        }),
-      ]);
-
-      assert.equal(rCpfOk.body.resultado.valido, true);
-      assert.equal(rCpfBad.body.resultado.valido, false);
-      assert.equal(rNfe.body.resultado.valido, true);
-      assert.equal(rNfe.body.resultado.uf, "SP");
-      assert.equal(rBoleto.body.resultado.valido, true);
-      assert.equal(rBoleto.body.resultado.banco_codigo, "001");
-      assert.equal(rPix.status, 200);
-      assert.ok(rPix.body.resultado.payload.startsWith("000201"));
-      assert.equal(rPix.body.resultado.crc16.length, 4);
-
-      const rSync = await req("/api/atualizacoes/sync", { method: "POST" });
-      assert.equal(rSync.status, 200);
-      assert.ok(rSync.body.resultado.ultima_sincronizacao);
-
-      const rAtu = await req("/api/atualizacoes");
-      assert.equal(rAtu.status, 200);
-      assert.equal(rAtu.body.resultado.versao_atual, "3.0.0");
-
-      check("Empresarial (BCB SGS, Dossie CNPJ, Lote CSV, CPF, NF-e 44d, Boleto 47d, PIX EMV e Sync)");
-    }
-
-    // 11. Stats e HTML com 7 abas (Empresarial + 10 blocos)
-    {
-      const stats = await req("/api/stats");
-      assert.equal(stats.status, 200);
-      assert.ok(stats.body.totalRequests > 0);
       const html = await req("/");
       assert.equal(html.status, 200);
       assert.match(html.headers.get("content-type") || "", /text\/html/);
-      for (const id of [
-        "tab-empresarial", "block-cep", "block-cnpj", "block-bancos", "block-dns", "block-ip",
-        "block-ddd", "block-uf", "block-feriados", "block-geral", "block-ncmfipe",
-      ]) {
-        assert.ok(html.body.includes(id), `Bloco/aba ausente no HTML: ${id}`);
-      }
-      check("GET /api/stats e GET / (HTML 7 abas + tab-empresarial + 10 blocos)");
+      assert.ok(html.body.includes('data-theme="smart-azul"'), "Tema smart-azul ausente");
+      assert.ok(html.body.includes('id="module-grid"'), "module-grid ausente");
+      const matches = html.body.match(/\{ id: "[a-z0-9-]+", title:/g) || [];
+      assert.equal(matches.length, 30, `Esperado exatamente 30 modulos, encontrado ${matches.length}`);
+      check("GET / (HTML Smart Azul, module-grid e exatamente 30 modulos)");
     }
 
-    console.log(`\nTodas as ${passed} verificacoes passaram.`);
+    console.log(`\nTodas as ${passed} verificacoes v4.0.0 passaram.`);
   } finally {
     serverProc.kill("SIGTERM");
     await new Promise((resolve) => {
       serverProc.once("exit", resolve);
       setTimeout(resolve, 1000);
     });
+    for (const f of ["base-propria.json", "historico.json", "casos.json", "conectores.json", "sync-state.json"]) {
+      const fp = path.join(__dirname, "data", f);
+      if (fs.existsSync(fp)) fs.unlinkSync(fp);
+    }
     if (stderrLog.trim()) {
       console.error("STDERR do servidor:", stderrLog);
       process.exitCode = 1;

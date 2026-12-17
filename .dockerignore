@@ -3,3 +3,8 @@ node_modules
 .git
 test.mjs
 ABRIR.bat
+data/conectores.json
+data/historico.json
+data/casos.json
+data/base-propria.json
+data/sync-state.json
