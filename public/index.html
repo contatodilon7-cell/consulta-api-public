@@ -727,6 +727,63 @@
           <div id="base-results"></div>
         </div>
       </div>
+
+      <div class="card" style="margin-top:16px;" id="kyc-cadastro-card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Cadastro API KYC (ficha profunda CPF)</h2>
+            <p class="card-desc">Grava registros autorizados na API Própria. Sem cadastro, o módulo CPF só valida Mod-11. Com cadastro, N1/N2/N3 puxam a ficha completa.</p>
+          </div>
+          <button class="btn ghost sm" id="btn-kyc-status" type="button">Status API</button>
+        </div>
+        <div id="kyc-status-box" class="muted" style="margin-bottom:10px;">Carregue o status para ver quantos registros existem.</div>
+        <div class="grid-2">
+          <div>
+            <div class="row" style="margin-bottom:8px; gap:8px; flex-wrap:wrap;">
+              <input class="inp" id="kyc-cpf" style="max-width:160px;" placeholder="CPF (11 dígitos)" />
+              <input class="inp grow" id="kyc-nome" placeholder="Nome completo" />
+            </div>
+            <div class="row" style="margin-bottom:8px; gap:8px; flex-wrap:wrap;">
+              <input class="inp" id="kyc-nasc" style="max-width:160px;" placeholder="Nascimento AAAA-MM-DD" />
+              <input class="inp grow" id="kyc-mae" placeholder="Nome da mãe" />
+            </div>
+            <div class="row" style="margin-bottom:8px; gap:8px; flex-wrap:wrap;">
+              <input class="inp grow" id="kyc-pai" placeholder="Nome do pai (opcional)" />
+              <select class="compact" id="kyc-sexo" style="max-width:100px;">
+                <option value="">Sexo</option>
+                <option value="M">M</option>
+                <option value="F">F</option>
+              </select>
+              <input class="inp" id="kyc-situacao" style="max-width:140px;" placeholder="Situação RFB" value="REGULAR" />
+            </div>
+            <div class="row" style="margin-bottom:8px; gap:8px; flex-wrap:wrap;">
+              <input class="inp grow" id="kyc-cidade" placeholder="Cidade" />
+              <input class="inp" id="kyc-uf" style="max-width:70px;" placeholder="UF" maxlength="2" />
+              <input class="inp" id="kyc-tel" style="max-width:150px;" placeholder="Telefone" />
+              <input class="inp grow" id="kyc-email" placeholder="E-mail" />
+            </div>
+            <div class="row" style="margin-bottom:8px; gap:8px; flex-wrap:wrap;">
+              <input class="inp" id="kyc-score" style="max-width:100px;" placeholder="Score" />
+              <input class="inp grow" id="kyc-ocupacao" placeholder="Ocupação" />
+              <input class="inp" id="kyc-renda" style="max-width:120px;" placeholder="Renda" />
+            </div>
+            <div class="row" style="gap:8px; flex-wrap:wrap;">
+              <button class="btn ghost sm" id="btn-kyc-sample" type="button">Preencher demo</button>
+              <button class="btn primary sm" id="btn-kyc-save" type="button">Salvar na API KYC</button>
+              <button class="btn ghost sm" id="btn-kyc-test" type="button">Consultar N3</button>
+            </div>
+          </div>
+          <div>
+            <p class="muted" style="margin:0 0 8px;">Importar lote (JSON array ou CSV com cabeçalho cpf;nome;nome_mae;...)</p>
+            <textarea class="inp" id="kyc-import-text" style="min-height:140px;" placeholder='[{"cpf":"39053344705","nome":"Ana Paula Costa",...}]'></textarea>
+            <div class="row" style="margin-top:8px; gap:8px;">
+              <button class="btn ghost sm" id="btn-kyc-import-sample" type="button">Exemplo lote</button>
+              <button class="btn primary sm" id="btn-kyc-import" type="button">Importar lote</button>
+            </div>
+          </div>
+        </div>
+        <div id="kyc-cadastro-msg" style="margin-top:10px;"></div>
+      </div>
     </section>
 
     <!-- VIEW 4: LOTE CSV -->
@@ -916,9 +973,9 @@
       { id: "qsa", title: "QUADRO SOCIETÁRIO (QSA)", sub: "Sócios, administradores, qualificações e data de entrada", cat: "empresarial", ribbon: "OFICIAL", ribbonClass: "", tag: "SÓCIOS", speed: "⚡ Receita BR", icon: "users", placeholder: "CNPJ para extrair QSA completo", samples: ["00000000000191", "16670085000155"] },
       { id: "empresa-nome", title: "BUSCA POR NOME -> CNPJ", sub: "Descobre CNPJ pela marca via NIC.br RDAP, Base, CVM e PIX", cat: "destaques", extraCat: "empresarial", ribbon: "★ NOVO", ribbonClass: "r-new", tag: "DESCOBERTA", speed: "⚡ Inteligente", icon: "searchDoc", placeholder: "Nome da empresa ou marca (ex: Totvs, Intelbras, Localiza)", samples: ["Totvs", "Intelbras", "Localiza", "Magazine Luiza"] },
       { id: "email-corp", title: "E-MAIL CORPORATIVO -> CNPJ", sub: "Audita MX/SPF/DMARC/TLS e identifica empresa dona no NIC.br", cat: "destaques", extraCat: "rede", ribbon: "★ NOVO", ribbonClass: "r-new", tag: "E-MAIL", speed: "⚡ RDAP + DNS", icon: "email", placeholder: "contato@empresa.com.br", samples: ["contato@magazineluiza.com.br", "sac@intelbras.com.br", "ri@totvs.com.br"] },
-      { id: "cpf-n1", title: "CPF NÍVEL 1 · BÁSICO", sub: "Nome, filiação, situação RFB, naturalidade, óbito e RG", cat: "empresarial", ribbon: "NIVEL 1", ribbonClass: "", tag: "CPF N1", speed: "Identificação", icon: "idCard", nivel: 1, placeholder: "Digite o CPF (11 dígitos)", samples: ["52998224725", "11111111111"] },
-      { id: "cpf-n2", title: "CPF NÍVEL 2 · CONTATO + RENDA", sub: "Nível 1 + endereços, telefones, e-mails, renda, score, PEP, CNH e título", cat: "empresarial", extraCat: "destaques", ribbon: "NIVEL 2", ribbonClass: "r-ok", tag: "CPF N2", speed: "Contato", icon: "idCard", nivel: 2, placeholder: "Digite o CPF (11 dígitos)", samples: ["52998224725"] },
-      { id: "cpf-n3", title: "CPF NÍVEL 3 · TUDO 360°", sub: "Tudo: parentes, empresas, veículos, processos, restrições, contas e vínculos", cat: "destaques", extraCat: "empresarial", ribbon: "NIVEL 3", ribbonClass: "r-new", tag: "CPF 360", speed: "Tudo", icon: "idCard", nivel: 3, placeholder: "Digite o CPF (11 dígitos)", samples: ["52998224725"] },
+      { id: "cpf-n1", title: "CPF NÍVEL 1 · BÁSICO", sub: "Nome, filiação, situação RFB, naturalidade, óbito e RG", cat: "empresarial", ribbon: "NIVEL 1", ribbonClass: "", tag: "CPF N1", speed: "Identificação", icon: "idCard", nivel: 1, placeholder: "Digite o CPF (11 dígitos)", samples: ["52998224725", "39053344705"] },
+      { id: "cpf-n2", title: "CPF NÍVEL 2 · CONTATO + RENDA", sub: "Nível 1 + endereços, telefones, e-mails, renda, score, PEP, CNH e título", cat: "empresarial", extraCat: "destaques", ribbon: "NIVEL 2", ribbonClass: "r-ok", tag: "CPF N2", speed: "Contato", icon: "idCard", nivel: 2, placeholder: "Digite o CPF (11 dígitos)", samples: ["52998224725", "39053344705"] },
+      { id: "cpf-n3", title: "CPF NÍVEL 3 · TUDO 360°", sub: "Tudo: parentes, empresas, veículos, processos, restrições, contas e vínculos", cat: "destaques", extraCat: "empresarial", ribbon: "NIVEL 3", ribbonClass: "r-new", tag: "CPF 360", speed: "Tudo", icon: "idCard", nivel: 3, placeholder: "Digite o CPF (11 dígitos)", samples: ["52998224725", "39053344705", "86421537090"] },
 
       { id: "nfe", title: "CHAVE NF-E / NFC-E (44D)", sub: "Decodifica UF, AAMM, modelo 55/65, série e busca emitente", cat: "fiscal", ribbon: "SEFAZ 44D", ribbonClass: "r-ok", tag: "FISCAL", speed: "⚡ +Receita", icon: "nfe", placeholder: "Cole os 44 dígitos da chave NF-e", samples: ["__GEN_NFE__"] },
       { id: "boleto", title: "BOLETO FEBRABAN (47D)", sub: "Valida 3 campos Mod-10, DV Mod-11, banco e vencimento 2025", cat: "fiscal", ribbon: "FEBRABAN", ribbonClass: "r-ok", tag: "COBRANÇA", speed: "⚡ Regra 2025", icon: "barcode", placeholder: "Cole os 47 dígitos da linha digitável", samples: ["__GEN_BOL__"] },
@@ -2003,6 +2060,162 @@
     }
     $("#btn-base-search").addEventListener("click", runBaseSearch);
     $("#base-q").addEventListener("keydown", (e) => { if (e.key === "Enter") runBaseSearch(); });
+
+    // ---------- CADASTRO API KYC ----------
+    const KYC_DEMO = {
+      cpf: "39053344705",
+      nome: "Ana Paula Costa",
+      data_nascimento: "1992-07-14",
+      sexo: "F",
+      nome_mae: "Helena Costa",
+      nome_pai: "Paulo Roberto Costa",
+      situacao_cadastral: "REGULAR",
+      situacao_data: "2025-01-08",
+      nacionalidade: "Brasileira",
+      naturalidade_cidade: "Ribeirao Preto",
+      naturalidade_uf: "SP",
+      estado_civil: "Solteira",
+      escolaridade: "Superior Completo",
+      ocupacao: "Analista Financeira",
+      cbo: "2522-05",
+      renda_estimada: "9800.00",
+      faixa_renda: "R$ 8k-12k",
+      poder_aquisitivo: "Medio-Alto",
+      score: { valor: 742, faixa: "Bom" },
+      enderecos: [{ logradouro: "Av. Independencia", numero: "1200", complemento: "Sala 31", bairro: "Centro", cidade: "Ribeirao Preto", uf: "SP", cep: "14015010", tipo: "Comercial" }],
+      telefones: [{ numero: "16988771122", tipo: "Celular", whatsapp: true, operadora: "Claro" }],
+      emails: [{ email: "ana.costa@exemplo.com.br", tipo: "Pessoal" }],
+      parentes: [{ nome: "Helena Costa", parentesco: "Mae" }],
+      veiculos: [{ placa: "RPT4A22", marca: "VW", modelo: "Polo", ano: "2021", uf: "SP", situacao: "Em circulacao" }],
+    };
+
+    function fillKycForm(rec) {
+      $("#kyc-cpf").value = rec.cpf || "";
+      $("#kyc-nome").value = rec.nome || "";
+      $("#kyc-nasc").value = rec.data_nascimento || "";
+      $("#kyc-mae").value = rec.nome_mae || "";
+      $("#kyc-pai").value = rec.nome_pai || "";
+      $("#kyc-sexo").value = rec.sexo || "";
+      $("#kyc-situacao").value = rec.situacao_cadastral || "REGULAR";
+      $("#kyc-cidade").value = rec.naturalidade_cidade || rec.enderecos?.[0]?.cidade || "";
+      $("#kyc-uf").value = rec.naturalidade_uf || rec.enderecos?.[0]?.uf || "";
+      $("#kyc-tel").value = rec.telefones?.[0]?.numero || "";
+      $("#kyc-email").value = rec.emails?.[0]?.email || "";
+      $("#kyc-score").value = rec.score?.valor ?? "";
+      $("#kyc-ocupacao").value = rec.ocupacao || "";
+      $("#kyc-renda").value = rec.renda_estimada || "";
+    }
+
+    function buildKycPayloadFromForm() {
+      const cpf = ($("#kyc-cpf").value || "").replace(/\D/g, "");
+      const nome = ($("#kyc-nome").value || "").trim();
+      if (cpf.length !== 11) throw new Error("CPF deve ter 11 digitos.");
+      if (!nome) throw new Error("Informe o nome completo.");
+      const scoreVal = Number($("#kyc-score").value);
+      const tel = ($("#kyc-tel").value || "").replace(/\D/g, "");
+      const email = ($("#kyc-email").value || "").trim();
+      const cidade = ($("#kyc-cidade").value || "").trim();
+      const uf = ($("#kyc-uf").value || "").trim().toUpperCase();
+      const payload = {
+        cpf,
+        nome,
+        data_nascimento: ($("#kyc-nasc").value || "").trim() || null,
+        sexo: ($("#kyc-sexo").value || "").trim() || null,
+        nome_mae: ($("#kyc-mae").value || "").trim() || null,
+        nome_pai: ($("#kyc-pai").value || "").trim() || null,
+        situacao_cadastral: ($("#kyc-situacao").value || "").trim() || "REGULAR",
+        naturalidade_cidade: cidade || null,
+        naturalidade_uf: uf || null,
+        ocupacao: ($("#kyc-ocupacao").value || "").trim() || null,
+        renda_estimada: ($("#kyc-renda").value || "").trim() || null,
+      };
+      if (Number.isFinite(scoreVal) && scoreVal > 0) payload.score = { valor: scoreVal, faixa: scoreVal >= 700 ? "Bom" : "Regular" };
+      if (tel) payload.telefones = [{ numero: tel, tipo: "Celular" }];
+      if (email) payload.emails = [{ email, tipo: "Pessoal" }];
+      if (cidade && uf) payload.enderecos = [{ logradouro: "—", numero: "S/N", bairro: "—", cidade, uf, tipo: "Residencial" }];
+      return payload;
+    }
+
+    async function refreshKycStatus() {
+      const box = $("#kyc-status-box");
+      if (!box) return;
+      try {
+        const res = await apiFetch("/api/kyc/status");
+        const h = res.resultado?.health || {};
+        const reg = h.registros || {};
+        box.innerHTML = res.resultado?.erro
+          ? `<div class="err-box">${esc(res.resultado.erro)}</div>`
+          : `<div class="ok-box">API KYC online · pessoas: <strong>${reg.pessoas ?? "—"}</strong> · endereços: ${reg.enderecos ?? "—"} · origem: <code>${esc(res.resultado?.origem || "")}</code></div>`;
+      } catch (e) {
+        box.innerHTML = `<div class="err-box">${esc(e.message)}</div>`;
+      }
+    }
+
+    $("#btn-kyc-status")?.addEventListener("click", refreshKycStatus);
+    $("#btn-kyc-sample")?.addEventListener("click", () => {
+      fillKycForm(KYC_DEMO);
+      $("#kyc-cadastro-msg").innerHTML = `<div class="muted">Demo preenchida: Ana Paula Costa · ${KYC_DEMO.cpf}. Clique em Salvar.</div>`;
+    });
+    $("#btn-kyc-save")?.addEventListener("click", async () => {
+      const msg = $("#kyc-cadastro-msg");
+      try {
+        const payload = buildKycPayloadFromForm();
+        msg.innerHTML = `<div class="muted">Salvando na API KYC...</div>`;
+        const res = await apiFetch("/api/kyc/registros", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const nome = res.resultado?.dados?.nome || payload.nome;
+        msg.innerHTML = `<div class="ok-box">Salvo: <strong>${esc(nome)}</strong> · CPF <code>${esc(payload.cpf)}</code>. Agora use Consultar N3 ou o módulo CPF Nível 3.</div>`;
+        refreshKycStatus();
+      } catch (e) {
+        msg.innerHTML = `<div class="err-box">${esc(e.message)}</div>`;
+      }
+    });
+    $("#btn-kyc-test")?.addEventListener("click", () => {
+      const cpf = ($("#kyc-cpf").value || "").replace(/\D/g, "") || KYC_DEMO.cpf;
+      openModuleModal("cpf-n3", cpf);
+      setTimeout(() => executeModuleQuery(cpf), 400);
+    });
+    $("#btn-kyc-import-sample")?.addEventListener("click", () => {
+      $("#kyc-import-text").value = JSON.stringify([
+        KYC_DEMO,
+        {
+          cpf: "86421537090",
+          nome: "Bruno Henrique Alves",
+          data_nascimento: "1985-11-03",
+          sexo: "M",
+          nome_mae: "Clara Alves",
+          situacao_cadastral: "REGULAR",
+          naturalidade_cidade: "Curitiba",
+          naturalidade_uf: "PR",
+          ocupacao: "Engenheiro",
+          score: { valor: 690, faixa: "Bom" },
+          telefones: [{ numero: "41999887766", tipo: "Celular", whatsapp: true }],
+          emails: [{ email: "bruno.alves@exemplo.com.br", tipo: "Pessoal" }],
+        },
+      ], null, 2);
+    });
+    $("#btn-kyc-import")?.addEventListener("click", async () => {
+      const msg = $("#kyc-cadastro-msg");
+      const raw = ($("#kyc-import-text").value || "").trim();
+      if (!raw) { msg.innerHTML = `<div class="err-box">Cole um JSON array ou CSV.</div>`; return; }
+      try {
+        msg.innerHTML = `<div class="muted">Importando lote...</div>`;
+        let body;
+        if (raw.startsWith("[")) body = { itens: JSON.parse(raw) };
+        else body = { csv: raw };
+        const res = await apiFetch("/api/kyc/registros/importar", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const d = res.resultado || {};
+        msg.innerHTML = `<div class="ok-box">Lote OK · importados: <strong>${d.importados ?? d.total ?? "—"}</strong> ${d.erros ? `· erros: ${d.erros}` : ""}</div>`;
+        refreshKycStatus();
+      } catch (e) {
+        msg.innerHTML = `<div class="err-box">${esc(e.message)}</div>`;
+      }
+    });
 
     // ---------- LOTE CSV ----------
     const LOTE_SAMPLES = {

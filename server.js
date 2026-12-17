@@ -27,7 +27,9 @@ import {
   logHistory,
   applyFichaNivel,
   normalizeKycProfile,
+  proxyKycRequest,
   queryConnector,
+  resolveKycApiOrigin,
   saveConnector,
   searchCustomBase,
 } from "./lib/databank.js";
@@ -543,6 +545,36 @@ const server = http.createServer(async (req, res) => {
         const body = await readJsonBody(req);
         const r = await queryConnector(id, body);
         return sendProviderResult(res, startMs, "conector", `${id}:${body?.valor || ""}`, { ...r, cacheStatus: "NONE" }, rateHeaders);
+      }
+
+      if (req.method === "GET" && pathname === "/api/kyc/status") {
+        const resolved = resolveKycApiOrigin();
+        if (!resolved.ok) {
+          return sendProviderResult(res, startMs, "kyc_admin", "status", { ok: false, status: 400, cacheStatus: "NONE", erro: resolved.erro }, rateHeaders);
+        }
+        const health = await proxyKycRequest("/health");
+        return sendProviderResult(res, startMs, "kyc_admin", "status", {
+          ok: health.ok,
+          status: health.status || 200,
+          cacheStatus: "NONE",
+          dados: {
+            origem: resolved.origin,
+            health: health.dados || null,
+            erro: health.erro || null,
+          },
+        }, rateHeaders);
+      }
+
+      if (req.method === "POST" && pathname === "/api/kyc/registros") {
+        const body = await readJsonBody(req);
+        const r = await proxyKycRequest("/registros", { method: "POST", body });
+        return sendProviderResult(res, startMs, "kyc_admin", body?.cpf || "registro", { ...r, cacheStatus: "NONE" }, rateHeaders);
+      }
+
+      if (req.method === "POST" && pathname === "/api/kyc/registros/importar") {
+        const body = await readJsonBody(req);
+        const r = await proxyKycRequest("/registros/importar", { method: "POST", body });
+        return sendProviderResult(res, startMs, "kyc_admin", "importar", { ...r, cacheStatus: "NONE" }, rateHeaders);
       }
 
       if (req.method === "GET" && pathname.startsWith("/api/dossie/")) {
