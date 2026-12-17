@@ -545,7 +545,7 @@
       </div>
 
       <nav class="nav-pills" role="tablist">
-        <button class="nav-btn active" data-view="modulos" type="button">Módulos (30)</button>
+        <button class="nav-btn active" data-view="modulos" type="button">Módulos (32)</button>
         <button class="nav-btn" data-view="360" type="button">Puxar Tudo 360°</button>
         <button class="nav-btn" data-view="base" type="button">Base Própria</button>
         <button class="nav-btn" data-view="lote" type="button">Lote CSV</button>
@@ -586,7 +586,7 @@
             <p class="hero-sub">Cruze Receita Federal, Inscrição Estadual, NIC.br RDAP, Banco Central (SGS/PIX), SEFAZ NF-e, FEBRABAN, CVM, FIPE, Base Própria e Conectores CNJ/CGU em segundos.</p>
           </div>
           <div class="hero-badges">
-            <div class="hero-trust-pill"><strong>30</strong> Módulos</div>
+            <div class="hero-trust-pill"><strong>32</strong> Módulos</div>
             <div class="hero-trust-pill"><strong>880+</strong> Inst. PIX SPI</div>
             <div class="hero-trust-pill"><strong>4</strong> Conectores BYO</div>
           </div>
@@ -621,7 +621,7 @@
       <div class="kpi-top-card">
         <div>
           <div class="kpi-top-label">Módulos Ativos</div>
-          <div class="kpi-top-val" id="kpi-modulos">30</div>
+          <div class="kpi-top-val" id="kpi-modulos">32</div>
           <div class="kpi-top-sub" id="kpi-modulos-sub">Oficiais + BYO-API</div>
         </div>
         <div class="kpi-top-ico" aria-hidden="true">
@@ -916,7 +916,9 @@
       { id: "qsa", title: "QUADRO SOCIETÁRIO (QSA)", sub: "Sócios, administradores, qualificações e data de entrada", cat: "empresarial", ribbon: "OFICIAL", ribbonClass: "", tag: "SÓCIOS", speed: "⚡ Receita BR", icon: "users", placeholder: "CNPJ para extrair QSA completo", samples: ["00000000000191", "16670085000155"] },
       { id: "empresa-nome", title: "BUSCA POR NOME -> CNPJ", sub: "Descobre CNPJ pela marca via NIC.br RDAP, Base, CVM e PIX", cat: "destaques", extraCat: "empresarial", ribbon: "★ NOVO", ribbonClass: "r-new", tag: "DESCOBERTA", speed: "⚡ Inteligente", icon: "searchDoc", placeholder: "Nome da empresa ou marca (ex: Totvs, Intelbras, Localiza)", samples: ["Totvs", "Intelbras", "Localiza", "Magazine Luiza"] },
       { id: "email-corp", title: "E-MAIL CORPORATIVO -> CNPJ", sub: "Audita MX/SPF/DMARC/TLS e identifica empresa dona no NIC.br", cat: "destaques", extraCat: "rede", ribbon: "★ NOVO", ribbonClass: "r-new", tag: "E-MAIL", speed: "⚡ RDAP + DNS", icon: "email", placeholder: "contato@empresa.com.br", samples: ["contato@magazineluiza.com.br", "sac@intelbras.com.br", "ri@totvs.com.br"] },
-      { id: "cpf", title: "VALIDAR CPF & REGIÃO FISCAL", sub: "Módulo-11 + região fiscal emissora (1ª a 10ª Região RFB)", cat: "empresarial", ribbon: "RFB MOD-11", ribbonClass: "", tag: "DOC BR", speed: "⚡ Instantâneo", icon: "idCard", placeholder: "Digite o CPF (11 dígitos)", samples: ["52998224725", "11111111111"] },
+      { id: "cpf-n1", title: "CPF NÍVEL 1 · BÁSICO", sub: "Nome, filiação, situação RFB, naturalidade, óbito e RG", cat: "empresarial", ribbon: "NIVEL 1", ribbonClass: "", tag: "CPF N1", speed: "Identificação", icon: "idCard", nivel: 1, placeholder: "Digite o CPF (11 dígitos)", samples: ["52998224725", "11111111111"] },
+      { id: "cpf-n2", title: "CPF NÍVEL 2 · CONTATO + RENDA", sub: "Nível 1 + endereços, telefones, e-mails, renda, score, PEP, CNH e título", cat: "empresarial", extraCat: "destaques", ribbon: "NIVEL 2", ribbonClass: "r-ok", tag: "CPF N2", speed: "Contato", icon: "idCard", nivel: 2, placeholder: "Digite o CPF (11 dígitos)", samples: ["52998224725"] },
+      { id: "cpf-n3", title: "CPF NÍVEL 3 · TUDO 360°", sub: "Tudo: parentes, empresas, veículos, processos, restrições, contas e vínculos", cat: "destaques", extraCat: "empresarial", ribbon: "NIVEL 3", ribbonClass: "r-new", tag: "CPF 360", speed: "Tudo", icon: "idCard", nivel: 3, placeholder: "Digite o CPF (11 dígitos)", samples: ["52998224725"] },
 
       { id: "nfe", title: "CHAVE NF-E / NFC-E (44D)", sub: "Decodifica UF, AAMM, modelo 55/65, série e busca emitente", cat: "fiscal", ribbon: "SEFAZ 44D", ribbonClass: "r-ok", tag: "FISCAL", speed: "⚡ +Receita", icon: "nfe", placeholder: "Cole os 44 dígitos da chave NF-e", samples: ["__GEN_NFE__"] },
       { id: "boleto", title: "BOLETO FEBRABAN (47D)", sub: "Valida 3 campos Mod-10, DV Mod-11, banco e vencimento 2025", cat: "fiscal", ribbon: "FEBRABAN", ribbonClass: "r-ok", tag: "COBRANÇA", speed: "⚡ Regra 2025", icon: "barcode", placeholder: "Cole os 47 dígitos da linha digitável", samples: ["__GEN_BOL__"] },
@@ -1332,8 +1334,133 @@
           </tbody></table>`;
         }
       } else if (tipo === "cpf") {
-        html = `<div class="alert-line ${r.valido ? "ok" : "critico"}"><span class="badge ${r.valido ? "ok" : "critico"}">${r.valido ? "CPF VÁLIDO (MOD-11)" : "CPF INVÁLIDO"}</span><span class="mono"><strong>${esc(r.formatado)}</strong></span></div>` +
-          renderKV([["Região Fiscal Emissora", r.regiao_fiscal], ["Escopo", r.aviso]]);
+        const ufs = Array.isArray(r.ufs_regiao) && r.ufs_regiao.length ? r.ufs_regiao.join(", ") : "—";
+        const dvs = r.digitos_verificadores ? `D1=${r.digitos_verificadores.d1} · D2=${r.digitos_verificadores.d2}` : "—";
+        const baseHits = r.base_propria?.total || 0;
+        const kycStatus = r.conectores?.kyc_comercial?.configurado
+          ? (r.conectores?.kyc_comercial?.erro ? `API Própria erro: ${r.conectores.kyc_comercial.erro}` : "API Própria ativa")
+          : "API Própria não plugada (Conectores -> KYC)";
+        const cguStatus = r.conectores?.cgu_sancoes?.configurado ? "Conector CGU ativo" : "CGU sem chave (BYO-API)";
+        const fc = r.ficha_completa;
+        const nivelNome = fc?.nivel?.nome || (r.nivel ? `Nível ${r.nivel}` : "Nível 3 · Tudo 360");
+        html = `<div class="alert-line ${r.valido ? "ok" : "critico"}"><span class="badge ${r.valido ? "ok" : "critico"}">${r.valido ? "CPF VÁLIDO (MOD-11)" : "CPF INVÁLIDO"}</span><span class="mono"><strong>${esc(r.formatado)}</strong></span><span class="badge ok">${esc(nivelNome)}</span>${fc?.score ? `<span class="badge ${fc.score.valor >= 700 ? "ok" : fc.score.valor >= 400 ? "atencao" : "critico"}">Score ${esc(fc.score.valor)}${fc.score.faixa ? ` · ${esc(fc.score.faixa)}` : ""}</span>` : ""}</div>` +
+          renderKV([
+            ["Região Fiscal Emissora", r.regiao_fiscal],
+            ["UFs da Região", ufs],
+            ["Dígitos Verificadores", dvs, true],
+            ["Base Própria", `${baseHits} registro(s) encontrado(s)`],
+            ["Conectores", `${kycStatus} · ${cguStatus}`],
+            ["Escopo", r.aviso]
+          ]);
+        if (fc) {
+          const c = fc.cadastral || {};
+          const cadRows = [
+            ["Nome Completo", c.nome],
+            ["Nome Social", c.nome_social],
+            ["Nascimento / Idade", [c.data_nascimento, c.idade ? `${c.idade} anos` : null].filter(Boolean).join(" · ")],
+            ["Sexo", c.sexo],
+            ["Nacionalidade", c.nacionalidade],
+            ["Naturalidade", [c.naturalidade_cidade, c.naturalidade_uf].filter(Boolean).join("/")],
+            ["Situação RFB", [c.situacao_cadastral, c.situacao_data].filter(Boolean).join(" · ")],
+            ["Óbito", c.obito ? (c.obito_data || "Sim") : null],
+            ["Mãe", c.nome_mae],
+            ["Pai", c.nome_pai],
+            ["Estado Civil", c.estado_civil],
+            ["Escolaridade", c.escolaridade],
+            ["RG", fc.rg ? [fc.rg.numero, fc.rg.orgao_emissor, fc.rg.uf].filter(Boolean).join(" / ") : null, true],
+            ["CNH", fc.cnh ? [fc.cnh.numero, fc.cnh.categoria, fc.cnh.validade].filter(Boolean).join(" / ") : null, true],
+            ["Título / Zona / Seção", [c.titulo_eleitor, c.zona_eleitoral, c.secao_eleitoral].filter(Boolean).join(" · ")],
+            ["PIS / NIS / CTPS", [c.pis, c.nis, c.ctps].filter(Boolean).join(" · ")],
+            ["Ocupação / CBO", [c.ocupacao, c.cbo].filter(Boolean).join(" · ")],
+            ["Renda / Faixa / Poder", [c.renda_estimada, c.faixa_renda, c.poder_aquisitivo].filter(Boolean).join(" · ")],
+            ["PEP", c.pep ? (c.pep_detalhe || "Sim") : null],
+          ].filter((row) => row[1]);
+          if (cadRows.length) html += `<h4>Dados Cadastrais & Documentos</h4>` + renderKV(cadRows);
+          if (Array.isArray(fc.enderecos) && fc.enderecos.length) {
+            html += `<h4>Endereços (${fc.enderecos.length})</h4>` + renderTable(
+              ["Logradouro", "Número / Compl.", "Bairro", "Cidade / UF", "CEP"],
+              fc.enderecos.map((e) => [e.logradouro || "—", [e.numero, e.complemento].filter(Boolean).join(" · ") || "—", e.bairro || "—", [e.cidade, e.uf].filter(Boolean).join("/") || "—", e.cep || "—"])
+            );
+          }
+          if ((Array.isArray(fc.telefones) && fc.telefones.length) || (Array.isArray(fc.emails) && fc.emails.length)) {
+            html += `<h4>Telefones & E-mails</h4>` + renderTable(
+              ["Canal", "Contato", "Detalhes"],
+              [
+                ...(fc.telefones || []).map((t) => ["Telefone", t.numero, [t.tipo, t.operadora, t.whatsapp === true ? "WhatsApp" : null].filter(Boolean).join(" · ") || "—"]),
+                ...(fc.emails || []).map((em) => ["E-mail", em.email, em.tipo || "—"]),
+              ]
+            );
+          }
+          if (Array.isArray(fc.documentos) && fc.documentos.length) {
+            html += `<h4>Documentos (${fc.documentos.length})</h4>` + renderTable(
+              ["Tipo", "Número", "Órgão / UF", "Validade"],
+              fc.documentos.map((d) => [d.tipo || "—", d.numero || "—", [d.orgao, d.uf].filter(Boolean).join(" / ") || "—", d.validade || d.emissao || "—"])
+            );
+          }
+          if (Array.isArray(fc.parentes) && fc.parentes.length) {
+            html += `<h4>Parentes & Vínculos (${fc.parentes.length})</h4>` + renderTable(
+              ["Nome", "Parentesco", "CPF", "Nascimento"],
+              fc.parentes.map((p) => [p.nome, p.parentesco || "—", p.cpf || "—", p.data_nascimento || "—"])
+            );
+          }
+          if (Array.isArray(fc.vinculos_cruzados_base) && fc.vinculos_cruzados_base.length) {
+            html += `<h4>Vínculos Cruzados na Base (${fc.vinculos_cruzados_base.length})</h4>` + renderTable(
+              ["Nome", "CPF", "Vínculo inferido"],
+              fc.vinculos_cruzados_base.map((v) => [v.nome || "—", v.cpf || "—", v.vinculo_inferido || "—"])
+            );
+          }
+          if (Array.isArray(fc.empresas_vinculadas) && fc.empresas_vinculadas.length) {
+            html += `<h4>Empresas Vinculadas (${fc.empresas_vinculadas.length})</h4>` + renderTable(
+              ["CNPJ", "Razão Social", "Qualificação"],
+              fc.empresas_vinculadas.map((e) => [e.cnpj || "—", e.razao_social || "—", e.qualificacao || "—"])
+            );
+          }
+          if (Array.isArray(fc.veiculos) && fc.veiculos.length) {
+            html += `<h4>Veículos (${fc.veiculos.length})</h4>` + renderTable(
+              ["Placa", "Marca / Modelo", "Ano", "UF", "Situação"],
+              fc.veiculos.map((v) => [v.placa || "—", [v.marca, v.modelo].filter(Boolean).join(" ") || "—", v.ano || "—", v.uf || "—", v.situacao || "—"])
+            );
+          }
+          if (Array.isArray(fc.processos) && fc.processos.length) {
+            html += `<h4>Processos (${fc.processos.length})</h4>` + renderTable(
+              ["Número", "Tribunal", "Polo", "Status"],
+              fc.processos.map((p) => [p.numero || "—", p.tribunal || "—", p.polo || "—", p.status || "—"])
+            );
+          }
+          if (Array.isArray(fc.restricoes) && fc.restricoes.length) {
+            html += `<h4>Restrições (${fc.restricoes.length})</h4>` + renderTable(
+              ["Tipo", "Origem", "Descrição", "Valor"],
+              fc.restricoes.map((x) => [x.tipo || "—", x.origem || "—", x.descricao || "—", x.valor || "—"])
+            );
+          }
+          if (Array.isArray(fc.contas_bancarias) && fc.contas_bancarias.length) {
+            html += `<h4>Contas Bancárias (${fc.contas_bancarias.length})</h4>` + renderTable(
+              ["Banco", "Agência", "Tipo", "ISPB"],
+              fc.contas_bancarias.map((c) => [c.banco || c.codigo_banco || "—", c.agencia || "—", c.tipo || "—", c.ispb || "—"])
+            );
+          }
+          if (Array.isArray(fc.redes_sociais) && fc.redes_sociais.length) {
+            html += `<h4>Redes Sociais (${fc.redes_sociais.length})</h4>` + renderTable(
+              ["Rede", "Usuário", "URL"],
+              fc.redes_sociais.map((s) => [s.rede || "—", s.usuario || "—", s.url || "—"])
+            );
+          }
+          if (Array.isArray(fc.beneficios) && fc.beneficios.length) {
+            html += `<h4>Benefícios (${fc.beneficios.length})</h4>` + renderTable(
+              ["Tipo", "Órgão", "Valor", "Situação"],
+              fc.beneficios.map((b) => [b.tipo || "—", b.orgao || "—", b.valor || "—", b.situacao || "—"])
+            );
+          }
+          if (Array.isArray(fc.campos_bloqueados) && fc.campos_bloqueados.length) {
+            html += `<h4>Campos deste nível ainda fechados</h4>` + renderTable(
+              ["Campo", "Abre no"],
+              fc.campos_bloqueados.map((b) => [b.campo, `Nível ${b.desbloqueia_em}`])
+            );
+          }
+        }
+        if (baseHits > 0 && Array.isArray(r.base_propria?.itens)) {
+          html += `<h4>Correspondências na Base Própria</h4>` + renderTable(["Nome / Razão", "Documento", "Extra"], r.base_propria.itens.map((it) => [it.nome || it.razao_social || "—", it.cpf || it.cnpj || "—", it.cidade || it.uf || it.etiqueta || "—"]));
+        }
       } else if (tipo === "nfe") {
         html = `<div class="alert-line ${r.valido ? "ok" : "critico"}"><span class="badge ${r.valido ? "ok" : "critico"}">${r.valido ? "CHAVE NF-E VÁLIDA" : "DV INVÁLIDO"}</span><span>DV informado: <strong>${esc(r.dv_informado)}</strong> · Calculado: <strong>${esc(r.dv_calculado)}</strong></span></div>` +
           renderKV([["UF / Código", `${r.uf} (${r.uf_codigo})`], ["Competência", r.ano_mes, true], ["CNPJ Emitente", r.cnpj_emitente, true], ["Modelo", r.modelo], ["Série / Número", `${r.serie} / ${r.numero}`, true], ["Emissão", r.tipo_emissao]]) +
@@ -1658,9 +1785,10 @@
         } else if (mod.id === "email-corp") {
           queryLabel = val; viewType = "email";
           resp = await apiFetch(`/api/email/${encodeURIComponent(val)}`);
-        } else if (mod.id === "cpf") {
+        } else if (mod.id === "cpf" || String(mod.id).startsWith("cpf-n")) {
+          const nivel = mod.nivel || 3;
           queryLabel = val; viewType = "cpf";
-          resp = await apiFetch("/api/validar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo: "cpf", valor: val }) });
+          resp = await apiFetch(`/api/cpf/${encodeURIComponent(val)}?nivel=${nivel}`);
         } else if (mod.id === "nfe") {
           queryLabel = val; viewType = "nfe";
           resp = await apiFetch("/api/validar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo: "nfe", valor: val }) });

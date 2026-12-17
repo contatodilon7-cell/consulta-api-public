@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import fs from "node:fs";
+import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -330,8 +331,115 @@ async function runTests() {
       assert.ok(html.body.includes('data-theme="smart-azul"'), "Tema smart-azul ausente");
       assert.ok(html.body.includes('id="module-grid"'), "module-grid ausente");
       const matches = html.body.match(/\{ id: "[a-z0-9-]+", title:/g) || [];
-      assert.equal(matches.length, 30, `Esperado exatamente 30 modulos, encontrado ${matches.length}`);
-      check("GET / (HTML Smart Azul, module-grid e exatamente 30 modulos)");
+      assert.equal(matches.length, 32, `Esperado exatamente 32 modulos, encontrado ${matches.length}`);
+      assert.ok(html.body.includes("CPF NÍVEL 1"), "modulo CPF nivel 1 ausente");
+      assert.ok(html.body.includes("CPF NÍVEL 3"), "modulo CPF nivel 3 ausente");
+      check("GET / (HTML Smart Azul, module-grid e 32 modulos com 3 niveis de CPF)");
+    }
+
+    // 10. Etapa 1 (Empresarial & Documentos): /api/cpf/:cpf, /api/qsa/:cnpj, /api/ie/:cnpj, /api/cnpj/:cnpj/ie e OpenAPI
+    {
+      const cpf = makeCpf("529982247");
+      const rCpf = await req(`/api/cpf/${cpf}`);
+      assert.equal(rCpf.status, 200);
+      assert.equal(rCpf.body.resultado.valido, true);
+      assert.equal(rCpf.body.resultado.regiao_numero, 7);
+      assert.deepEqual(rCpf.body.resultado.ufs_regiao, ["ES", "RJ"]);
+      assert.ok(rCpf.body.resultado.base_propria);
+      assert.ok(rCpf.body.resultado.conectores?.kyc_comercial);
+      assert.ok(rCpf.body.resultado.conectores?.cgu_sancoes);
+
+      const rCpfBad = await req("/api/cpf/123");
+      assert.equal(rCpfBad.status, 400);
+
+      const rQsa = await req("/api/qsa/00000000000191");
+      assert.equal(rQsa.status, 200);
+      assert.ok(rQsa.body.resultado.resumo_societario);
+      assert.ok(Array.isArray(rQsa.body.resultado.qsa));
+
+      const rQsaInvalid = await req("/api/qsa/12345678901234");
+      assert.equal(rQsaInvalid.status, 400);
+
+      const rIe = await req("/api/ie/47960950000121");
+      assert.equal(rIe.status, 200);
+      assert.ok(rIe.body.resultado.resumo_ie);
+      assert.ok(Array.isArray(rIe.body.resultado.inscricoes_estaduais));
+
+      const rIeAlt = await req("/api/cnpj/47960950000121/ie");
+      assert.equal(rIeAlt.status, 200);
+
+      const rEmpUf = await req("/api/empresa/nome?q=totvs&uf=SP");
+      assert.equal(rEmpUf.status, 200);
+      assert.equal(rEmpUf.body.resultado.filtros.uf, "SP");
+      assert.ok(rEmpUf.body.resultado.candidatos_cnpj[0].score_relevancia >= 50);
+
+      const docs = await req("/api/docs");
+      assert.equal(docs.status, 200);
+      assert.ok(docs.body.paths["/api/qsa/{cnpj}"]);
+      assert.ok(docs.body.paths["/api/ie/{cnpj}"]);
+      assert.ok(docs.body.paths["/api/cpf/{cpf}"]);
+
+      check("Etapa 1: /api/cpf, /api/qsa, /api/ie, /api/empresa/nome?uf=SP e OpenAPI");
+    }
+
+    // 11. Mock de API Propria de CPF via conector kyc_custom -> ficha_completa
+    {
+      const mockServer = http.createServer((mReq, mRes) => {
+        mRes.writeHead(200, { "Content-Type": "application/json" });
+        mRes.end(JSON.stringify({
+          nome: "Pessoa Teste API Propria",
+          data_nascimento: "1990-05-15",
+          sexo: "M",
+          nome_mae: "Maria Teste",
+          rg: { numero: "123456789", orgao_emissor: "SSP", uf: "SP" },
+          score: { valor: 785, faixa: "Bom" },
+          enderecos: [{ logradouro: "Av Paulista", numero: "1000", bairro: "Bela Vista", cidade: "Sao Paulo", uf: "SP", cep: "01310-100" }],
+          telefones: [{ numero: "11999998888", tipo: "Celular", whatsapp: true }],
+          emails: ["teste@exemplo.com.br"],
+          parentes: [{ nome: "Maria Teste", parentesco: "Mae" }],
+        }));
+      });
+      await new Promise((r) => mockServer.listen(0, "127.0.0.1", r));
+      const mockPort = mockServer.address().port;
+
+      try {
+        const cpf = makeCpf("529982247");
+        const saveConn = await req("/api/conectores", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: "kyc_custom", base_url: `http://127.0.0.1:${mockPort}/cpf/{cpf}`, api_key: "token-teste", method: "GET" }),
+        });
+        assert.equal(saveConn.status, 200);
+
+        const rCpfFull = await req(`/api/cpf/${cpf}`);
+        assert.equal(rCpfFull.status, 200);
+        const fc = rCpfFull.body.resultado.ficha_completa;
+        assert.ok(fc, "ficha_completa deve estar preenchida");
+        assert.equal(fc.cadastral.nome, "Pessoa Teste API Propria");
+        assert.equal(fc.rg.numero, "123456789");
+        assert.equal(fc.score.valor, 785);
+        assert.equal(fc.enderecos[0].logradouro, "Av Paulista");
+        assert.equal(fc.telefones[0].numero, "11999998888");
+        assert.equal(fc.parentes[0].nome, "Maria Teste");
+
+        const rN1 = await req(`/api/cpf/${cpf}?nivel=1`);
+        assert.equal(rN1.status, 200);
+        const fc1 = rN1.body.resultado.ficha_completa;
+        assert.equal(fc1.nivel.codigo, 1);
+        assert.equal(fc1.cadastral.nome, "Pessoa Teste API Propria");
+        assert.equal(fc1.enderecos, undefined);
+        assert.equal(fc1.parentes, undefined);
+        assert.ok((fc1.campos_bloqueados || []).some((c) => c.campo === "enderecos"));
+
+        await req("/api/conectores", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: "kyc_custom", base_url: "", api_key: "" }),
+        });
+        check("API Propria de CPF (kyc_custom -> ficha_completa com RG, endereco, tel, parentes, score)");
+      } finally {
+        await new Promise((r) => mockServer.close(r));
+      }
     }
 
     console.log(`\nTodas as ${passed} verificacoes v4.0.0 passaram.`);

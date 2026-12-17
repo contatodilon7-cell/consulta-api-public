@@ -25,10 +25,13 @@ import {
   listConnectors,
   listHistory,
   logHistory,
+  applyFichaNivel,
+  normalizeKycProfile,
   queryConnector,
   saveConnector,
   searchCustomBase,
 } from "./lib/databank.js";
+import { parseNivel } from "./lib/cpf-niveis.js";
 import { buildOpenApiSpec } from "./lib/openapi.js";
 import {
   cache,
@@ -52,9 +55,11 @@ import {
   queryFipePreco,
   queryFipeVeiculos,
   queryFotos,
+  queryInscricaoEstadualDetalhada,
   queryIp,
   queryNcm,
   queryPixParticipants,
+  queryQsa,
   queryRdapBrEntity,
   queryScore,
   queryTaxas,
@@ -337,8 +342,88 @@ const server = http.createServer(async (req, res) => {
 
       if (req.method === "GET" && pathname === "/api/empresa/nome") {
         const q = url.searchParams.get("q") || "";
-        const result = await searchCompanyByName(q);
+        const uf = url.searchParams.get("uf") || "";
+        const cnae = url.searchParams.get("cnae") || "";
+        const result = await searchCompanyByName(q, { uf, cnae });
         return sendProviderResult(res, startMs, "empresa_nome", q, result, rateHeaders);
+      }
+
+      if (req.method === "GET" && pathname.startsWith("/api/qsa/")) {
+        const cnpj = decodeURIComponent(pathname.slice("/api/qsa/".length));
+        const socio = url.searchParams.get("socio") || "";
+        const qualificacao = url.searchParams.get("qualificacao") || "";
+        const result = await queryQsa(cnpj, { socio, qualificacao });
+        return sendProviderResult(res, startMs, "qsa", cnpj, result, rateHeaders);
+      }
+
+      if (req.method === "GET" && pathname.startsWith("/api/ie/")) {
+        const cnpj = decodeURIComponent(pathname.slice("/api/ie/".length));
+        const result = await queryInscricaoEstadualDetalhada(cnpj);
+        return sendProviderResult(res, startMs, "ie", cnpj, result, rateHeaders);
+      }
+
+      if (req.method === "GET" && pathname.startsWith("/api/cpf/")) {
+        const cpf = decodeURIComponent(pathname.slice("/api/cpf/".length));
+        const nivel = parseNivel(url.searchParams.get("nivel") || "3");
+        const baseCheck = validateCpf(cpf);
+        if (!baseCheck.ok) {
+          return sendProviderResult(res, startMs, "cpf", cpf, { ...baseCheck, cacheStatus: "NONE" }, rateHeaders);
+        }
+        const cpfDigits = onlyDigits(cpf);
+        const baseMatches = searchCustomBase({ q: cpfDigits, limite: 10 });
+        const conectoresLista = listConnectors();
+        const kycConn = conectoresLista.find((c) => c.id === "kyc_custom");
+        const cguConn = conectoresLista.find((c) => c.id === "cgu_transparencia");
+
+        let kycResultado = null;
+        let kycErro = null;
+        if (kycConn?.configurado && baseCheck.dados.valido) {
+          const rKyc = await queryConnector("kyc_custom", { valor: cpfDigits, nivel });
+          if (rKyc.ok) {
+            kycResultado = rKyc.dados;
+            if (kycResultado?.retorno_api_externa && !kycResultado.retorno_api_externa.ok) {
+              kycErro = kycResultado.retorno_api_externa.erro || `HTTP ${kycResultado.retorno_api_externa.status}`;
+            }
+          }
+        }
+        let cguResultado = null;
+        if (cguConn?.configurado && baseCheck.dados.valido) {
+          const rCgu = await queryConnector("cgu_transparencia", { valor: cpfDigits });
+          if (rCgu.ok) cguResultado = rCgu.dados;
+        }
+
+        const kycExternalData = kycResultado?.retorno_api_externa?.ok ? kycResultado.retorno_api_externa.dados : null;
+        const fichaBruta = kycExternalData
+          ? normalizeKycProfile(kycExternalData)
+          : (baseMatches.itens.length > 0 ? normalizeKycProfile(baseMatches.itens[0]) : null);
+        const fichaCompleta = applyFichaNivel(fichaBruta, nivel);
+
+        const enriched = {
+          ...baseCheck,
+          cacheStatus: "NONE",
+          dados: {
+            ...baseCheck.dados,
+            nivel,
+            fonte: "RFB Mod-11 + Base Propria" + (kycExternalData || cguResultado ? " + API Propria / Conectores" : ""),
+            ficha_completa: fichaCompleta,
+            base_propria: {
+              total: baseMatches.total,
+              itens: baseMatches.itens,
+            },
+            conectores: {
+              kyc_comercial: {
+                configurado: Boolean(kycConn?.configurado),
+                erro: kycErro,
+                resultado: kycResultado,
+              },
+              cgu_sancoes: {
+                configurado: Boolean(cguConn?.configurado),
+                resultado: cguResultado,
+              },
+            },
+          },
+        };
+        return sendProviderResult(res, startMs, "cpf", cpf, enriched, rateHeaders);
       }
 
       if (req.method === "GET" && pathname.startsWith("/api/email/")) {
@@ -587,6 +672,12 @@ const server = http.createServer(async (req, res) => {
         const cep = decodeURIComponent(pathname.slice("/api/cep/".length));
         const result = await queryCep(cep);
         return sendProviderResult(res, startMs, "cep", cep, result, rateHeaders);
+      }
+
+      if (req.method === "GET" && pathname.startsWith("/api/cnpj/") && pathname.endsWith("/ie")) {
+        const cnpj = decodeURIComponent(pathname.slice("/api/cnpj/".length, -"/ie".length));
+        const result = await queryInscricaoEstadualDetalhada(cnpj);
+        return sendProviderResult(res, startMs, "ie", cnpj, result, rateHeaders);
       }
 
       if (req.method === "GET" && pathname.startsWith("/api/cnpj/")) {
