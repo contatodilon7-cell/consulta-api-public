@@ -992,6 +992,13 @@
         `<div class="kv-item"><div class="kv-k">${esc(k)}</div><div class="kv-v ${mono ? "mono" : ""}">${esc(v ?? "—")}</div></div>`
       ).join("")}</div>`;
     }
+    function renderTable(headers, rows) {
+      const heads = (headers || []).map((h) => `<th>${esc(h)}</th>`).join("");
+      const body = (rows || []).map((row) =>
+        `<tr>${(row || []).map((cell) => `<td>${esc(cell ?? "—")}</td>`).join("")}</tr>`
+      ).join("");
+      return `<table class="tbl"><thead><tr>${heads}</tr></thead><tbody>${body}</tbody></table>`;
+    }
     function downloadText(filename, content, mime = "text/plain;charset=utf-8") {
       const blob = new Blob([content], { type: mime });
       const a = document.createElement("a");
