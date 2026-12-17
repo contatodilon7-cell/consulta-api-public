@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CONSULTA BR · Central de Dados & APIs</title>
+  <title>CONSULTA BR · Painel Unificado v2.1</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
@@ -76,7 +76,7 @@
       backdrop-filter: blur(12px);
     }
     .topbar-inner {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
       padding: 12px 18px;
       display: flex;
@@ -85,11 +85,7 @@
       justify-content: space-between;
       gap: 12px;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-    }
+    .brand { display: flex; align-items: center; gap: 11px; }
     .brand-mark {
       width: 34px;
       height: 34px;
@@ -111,17 +107,8 @@
       margin: 0;
       line-height: 1.1;
     }
-    .brand-sub {
-      font-size: 0.78rem;
-      color: var(--ink-2);
-      margin-top: 2px;
-    }
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .brand-sub { font-size: 0.78rem; color: var(--ink-2); margin-top: 2px; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .status-pill {
       display: inline-flex;
       align-items: center;
@@ -133,35 +120,21 @@
       font-size: 0.8rem;
       color: var(--ink-2);
     }
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--ink-3);
-    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); }
     .dot.ok { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
     .dot.err { background: var(--err); }
 
-    .wrap {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 20px 18px 56px;
-    }
+    .wrap { max-width: 1140px; margin: 0 auto; padding: 20px 18px 56px; }
 
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 20px;
-    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
     .tab-btn {
       background: var(--surface);
       color: var(--ink-2);
       border: 1px solid var(--line);
       border-radius: 8px;
-      padding: 9px 16px;
+      padding: 9px 15px;
       font-family: var(--font-ui);
-      font-size: 0.88rem;
+      font-size: 0.87rem;
       font-weight: 600;
       cursor: pointer;
       transition: 0.15s ease;
@@ -198,11 +171,7 @@
     }
     .card-head h2, .card-head h3 { margin: 0; }
 
-    .search-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
+    .search-row { display: flex; flex-wrap: wrap; gap: 10px; }
     input[type="text"], input[type="password"], select, textarea {
       background: var(--surface-2);
       color: var(--ink);
@@ -215,7 +184,7 @@
       transition: border-color 0.15s ease;
     }
     input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-    .grow { flex: 1 1 280px; }
+    .grow { flex: 1 1 260px; }
 
     button.primary {
       background: var(--accent);
@@ -253,12 +222,7 @@
       cursor: pointer;
     }
 
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 12px;
-    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
     .chip {
       background: var(--surface-2);
       color: var(--ink-2);
@@ -268,7 +232,7 @@
       font-size: 0.78rem;
       cursor: pointer;
     }
-    .chip:hover { color: var(--accent); border-color: var(--accent); }
+    .chip:hover, .chip.active { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
     .chip.history { border-style: dashed; }
 
     .badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -297,66 +261,80 @@
       border-radius: 8px;
       padding: 10px 12px;
     }
-    .kv .k {
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--ink-3);
-      font-weight: 600;
-    }
-    .kv .v {
-      margin-top: 3px;
-      font-weight: 600;
-      word-break: break-word;
-    }
+    .kv .k { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-3); font-weight: 600; }
+    .kv .v { margin-top: 3px; font-weight: 600; word-break: break-word; }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 16px;
-    }
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .kpi {
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      border-radius: 9px;
-      padding: 12px;
-    }
-    .kpi .num {
-      font-family: var(--font-display);
-      font-size: 1.4rem;
-      font-weight: 700;
-      color: var(--accent);
-    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px; padding: 12px; }
+    .kpi .num { font-family: var(--font-display); font-size: 1.4rem; font-weight: 700; color: var(--accent); }
     .kpi .lbl { font-size: 0.78rem; color: var(--ink-2); }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.85rem;
+    .score-hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+      padding: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    .score-dial {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      border: 4px solid var(--accent);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .score-dial.medio { border-color: var(--gold); }
+    .score-dial.baixo { border-color: var(--err); }
+    .score-dial strong { font-family: var(--font-display); font-size: 1.75rem; line-height: 1; }
+    .score-dial span { font-size: 0.72rem; color: var(--ink-2); }
+    .score-bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
       margin-top: 8px;
     }
-    th, td {
-      text-align: left;
-      padding: 8px 10px;
-      border-bottom: 1px solid var(--line);
-      vertical-align: top;
+    .score-bar-fill { height: 100%; background: var(--accent); transition: width 0.25s ease; }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
     }
+    .photo-card {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .photo-card img {
+      width: 100%;
+      height: 155px;
+      object-fit: cover;
+      background: #040605;
+      display: block;
+    }
+    .photo-meta { padding: 10px 12px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+    .photo-title { font-weight: 600; font-size: 0.85rem; line-height: 1.35; }
+    .photo-sub { font-size: 0.75rem; color: var(--ink-2); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 8px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
     th { color: var(--ink-2); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; }
     code, pre { font-family: var(--font-mono); font-size: 0.82rem; }
-    pre {
-      background: rgba(0, 0, 0, 0.35);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 12px;
-      overflow-x: auto;
-      margin: 8px 0 0;
-    }
+    pre { background: rgba(0, 0, 0, 0.35); border: 1px solid var(--line); border-radius: 8px; padding: 12px; overflow-x: auto; margin: 8px 0 0; }
     html[data-theme="claro"] pre { background: #eef2ef; }
 
     .field { margin-bottom: 10px; }
@@ -371,10 +349,7 @@
       font-size: 0.86rem;
       margin-bottom: 14px;
     }
-    .notice.err {
-      background: rgba(229, 72, 77, 0.10);
-      border-color: rgba(229, 72, 77, 0.38);
-    }
+    .notice.err { background: rgba(229, 72, 77, 0.10); border-color: rgba(229, 72, 77, 0.38); }
     .muted { color: var(--ink-2); font-size: 0.85rem; }
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
@@ -390,7 +365,7 @@
         <div class="brand-mark">BR</div>
         <div>
           <h1 class="brand-title">CONSULTA BR</h1>
-          <div class="brand-sub">Central de Dados Públicos, BIN (Metadados) &amp; Estudos de TI</div>
+          <div class="brand-sub">Painel Separado por Módulos · Dados Gerais, Score, Fotos, BIN &amp; Estudos</div>
         </div>
       </div>
       <div class="topbar-right">
@@ -408,39 +383,35 @@
   </header>
 
   <main class="wrap">
-    <nav class="tabs" aria-label="Navegação principal">
-      <button class="tab-btn active" data-tab="busca">Buscar</button>
+    <nav class="tabs" aria-label="Módulos do painel">
+      <button class="tab-btn active" data-tab="busca">Dados Gerais</button>
+      <button class="tab-btn" data-tab="score">Score</button>
+      <button class="tab-btn" data-tab="fotos">Fotos</button>
       <button class="tab-btn" data-tab="bin">BIN &amp; Estudo</button>
-      <button class="tab-btn" data-tab="mercado">Mercado &amp; Fontes</button>
-      <button class="tab-btn" data-tab="base">Base &amp; API</button>
+      <button class="tab-btn" data-tab="estudos">Base de Estudos</button>
+      <button class="tab-btn" data-tab="mercado">Mercado &amp; API</button>
     </nav>
 
-    <!-- ABA 1: BUSCAR -->
+    <!-- ABA 1: DADOS GERAIS -->
     <section id="tab-busca" class="tab-pane active">
       <div class="card">
         <div class="card-head">
-          <h2>Busca Universal</h2>
-          <span class="muted">Atalho: pressione <code>/</code> para digitar · <code>Esc</code> para limpar</span>
+          <h2>Dados Gerais (CEP, CNPJ, Bancos, DNS, IP, UF, Wikipedia)</h2>
+          <span class="muted"><code>/</code> foca · <code>Esc</code> limpa</span>
         </div>
         <form id="search-form" class="search-row">
-          <input type="text" id="q-input" class="grow" placeholder="CEP, CNPJ, BIN (6d), banco, domínio, IP, câmbio, selic, FIPE, NCM, UF ou termo..." autocomplete="off" />
+          <input type="text" id="q-input" class="grow" placeholder="Digite CEP, CNPJ, banco, domínio, IP, DDD, ano, UF ou termo..." autocomplete="off" />
           <select id="tipo-select" aria-label="Tipo de consulta">
             <option value="auto">Auto</option>
             <option value="cep">CEP</option>
             <option value="cnpj">CNPJ</option>
-            <option value="bin">BIN (6-8d)</option>
             <option value="banco">Banco</option>
             <option value="dominio">Domínio / DNS / SSL</option>
             <option value="ip">IP</option>
-            <option value="cambio">Câmbio</option>
-            <option value="taxas">Taxas</option>
-            <option value="fipe">FIPE</option>
-            <option value="ncm">NCM</option>
             <option value="ddd">DDD</option>
             <option value="uf">UF / IBGE</option>
             <option value="feriados">Feriados</option>
             <option value="wiki">Wikipedia</option>
-            <option value="local">Base Local</option>
             <option value="geral">Tudo</option>
           </select>
           <button type="submit" class="primary">Consultar</button>
@@ -448,16 +419,13 @@
 
         <div class="chips" id="example-chips">
           <button type="button" class="chip" data-q="01001-000">CEP 01001-000</button>
-          <button type="button" class="chip" data-q="00.000.000/0001-91">CNPJ BB</button>
-          <button type="button" class="chip" data-q="516292">BIN 516292</button>
+          <button type="button" class="chip" data-q="00.000.000/0001-91">CNPJ Banco do Brasil</button>
           <button type="button" class="chip" data-q="237">Banco 237</button>
           <button type="button" class="chip" data-q="bb.com.br">DNS/SSL bb.com.br</button>
           <button type="button" class="chip" data-q="8.8.8.8">IP 8.8.8.8</button>
-          <button type="button" class="chip" data-q="cambio">Câmbio</button>
-          <button type="button" class="chip" data-q="selic">Taxas</button>
-          <button type="button" class="chip" data-q="001004-9">FIPE 001004-9</button>
-          <button type="button" class="chip" data-q="computador" data-tipo="ncm">NCM computador</button>
+          <button type="button" class="chip" data-q="11">DDD 11</button>
           <button type="button" class="chip" data-q="SP">UF SP</button>
+          <button type="button" class="chip" data-q="2026">Feriados 2026</button>
           <button type="button" class="chip" data-q="LGPD">Geral LGPD</button>
         </div>
 
@@ -467,15 +435,63 @@
       <div id="search-result-area" class="card" style="display:none;"></div>
     </section>
 
-    <!-- ABA 2: BIN & ESTUDO -->
+    <!-- ABA 2: SCORE -->
+    <section id="tab-score" class="tab-pane">
+      <div class="notice">
+        Calcula <strong>Score Técnico e Cadastral Público (0–100)</strong> para Domínio (DNS + TLS + HSTS), CNPJ público (Receita), IP, CEP ou metadados de BIN. Não consulta score privado de CPF/Serasa.
+      </div>
+      <div class="card">
+        <h2>Analisar Score Técnico / Cadastral</h2>
+        <form id="score-form" class="search-row">
+          <input type="text" id="score-input" class="grow" placeholder="Ex: bb.com.br, 00.000.000/0001-91, 8.8.8.8, 01001-000, 516292" autocomplete="off" />
+          <button type="submit" class="primary">Calcular Score</button>
+        </form>
+        <div class="chips" id="score-chips">
+          <button type="button" class="chip" data-s="bb.com.br">Domínio bb.com.br</button>
+          <button type="button" class="chip" data-s="00.000.000/0001-91">CNPJ 00.000.000/0001-91</button>
+          <button type="button" class="chip" data-s="8.8.8.8">IP 8.8.8.8</button>
+          <button type="button" class="chip" data-s="01001-000">CEP 01001-000</button>
+          <button type="button" class="chip" data-s="516292">BIN 516292</button>
+        </div>
+      </div>
+      <div id="score-output" class="card" style="display:none;"></div>
+    </section>
+
+    <!-- ABA 3: FOTOS -->
+    <section id="tab-fotos" class="tab-pane">
+      <div class="notice">
+        Busca apenas <strong>fotos públicas de acervos abertos</strong> (Openverse CC + Wikipedia PT). Não busca fotos privadas ou pessoais.
+      </div>
+      <div class="card">
+        <h2>Buscar Fotos Públicas</h2>
+        <form id="fotos-form" class="search-row">
+          <input type="text" id="fotos-input" class="grow" placeholder="Ex: Brasilia, Banco do Brasil, Servidor datacenter, Sao Paulo..." autocomplete="off" />
+          <select id="fotos-limit" aria-label="Quantidade de fotos">
+            <option value="8">8 fotos</option>
+            <option value="12" selected>12 fotos</option>
+            <option value="16">16 fotos</option>
+          </select>
+          <button type="submit" class="primary">Buscar Fotos</button>
+        </form>
+        <div class="chips" id="fotos-chips">
+          <button type="button" class="chip" data-f="Brasilia">Brasília</button>
+          <button type="button" class="chip" data-f="Banco do Brasil">Banco do Brasil</button>
+          <button type="button" class="chip" data-f="Server datacenter">Servidor / Datacenter</button>
+          <button type="button" class="chip" data-f="Cybersecurity">Segurança Cibernética</button>
+          <button type="button" class="chip" data-f="Sao Paulo">São Paulo</button>
+        </div>
+      </div>
+      <div id="fotos-output" class="card" style="display:none;"></div>
+    </section>
+
+    <!-- ABA 4: BIN & ESTUDO -->
     <section id="tab-bin" class="tab-pane">
       <div class="notice">
         Consulta apenas <strong>metadados públicos de BIN</strong> (catálogo BR + base global pública) e cálculo matemático <strong>Luhn</strong> em número de teste. Pedidos com <code>live</code>, <code>fail</code>, <code>cvv</code> ou <code>gateway</code> são bloqueados.
       </div>
-
       <div class="grid-2">
         <div class="card">
-          <h3>Consultar BIN &amp; Fluxo de Consistência</h3>
+          <h3>Consultar BIN &amp; Consistência</h3>
           <form id="bin-flow-form">
             <div class="field">
               <label for="bin-input">BIN (6 a 8 dígitos)</label>
@@ -500,8 +516,8 @@
               <input type="text" id="test-pan" placeholder="Ex: 4111111111111111" />
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="submit" class="primary">Verificar BIN / Fluxo</button>
-              <button type="button" class="secondary" id="bin-lookup-only-btn">Só consultar BIN global</button>
+              <button type="submit" class="primary">Validar Fluxo</button>
+              <button type="button" class="secondary" id="bin-lookup-only-btn">Só consultar BIN</button>
               <button type="button" class="secondary" id="bin-demo-btn">Exemplo Nubank</button>
             </div>
           </form>
@@ -519,21 +535,81 @@
       </div>
     </section>
 
-    <!-- ABA 3: MERCADO & FONTES -->
+    <!-- ABA 5: BASE DE ESTUDOS -->
+    <section id="tab-estudos" class="tab-pane">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h2>Base de Estudos TI &amp; Bancos</h2>
+            <span class="badge ok" id="estudos-count-badge">0 temas</span>
+          </div>
+          <div class="search-row" style="margin-bottom:10px;">
+            <input type="text" id="local-filter-input" class="grow" placeholder="Buscar por assunto (ex: lgpd, tcp, tls, acid, pix, docker)..." />
+            <button type="button" class="secondary" id="local-refresh-btn">Buscar</button>
+          </div>
+          <div class="chips" id="cat-chips" style="margin-bottom:12px;">
+            <button type="button" class="chip active" data-cat="">Todas</button>
+            <button type="button" class="chip" data-cat="Redes">Redes</button>
+            <button type="button" class="chip" data-cat="Seguranca">Segurança</button>
+            <button type="button" class="chip" data-cat="Desenvolvimento Web">APIs &amp; Web</button>
+            <button type="button" class="chip" data-cat="Banco de Dados">Banco de Dados</button>
+            <button type="button" class="chip" data-cat="Mercado Bancario">Bancos / SFN</button>
+            <button type="button" class="chip" data-cat="Legislacao">LGPD</button>
+            <button type="button" class="chip" data-cat="Infra">Infra / Linux / Docker</button>
+          </div>
+          <div id="local-list" style="max-height:520px; overflow:auto;"></div>
+        </div>
+
+        <div class="card">
+          <h3>Adicionar Nova Anotação de Estudo</h3>
+          <form id="local-create-form">
+            <div class="field">
+              <label for="rec-titulo">Título *</label>
+              <input type="text" id="rec-titulo" placeholder="Ex: Diferença entre TLS 1.2 e TLS 1.3" required />
+            </div>
+            <div class="field">
+              <label for="rec-categoria">Categoria</label>
+              <select id="rec-categoria">
+                <option value="Redes">Redes</option>
+                <option value="Seguranca">Segurança</option>
+                <option value="Desenvolvimento Web">Desenvolvimento Web</option>
+                <option value="Banco de Dados">Banco de Dados</option>
+                <option value="Mercado Bancario">Mercado Bancário</option>
+                <option value="Legislacao e Governanca">Legislação e Governança</option>
+                <option value="Infra e Governanca">Infra e Governança</option>
+                <option value="Geral">Geral</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="rec-tags">Tags (separadas por vírgula)</label>
+              <input type="text" id="rec-tags" placeholder="Ex: redes, seguranca, tls" />
+            </div>
+            <div class="field">
+              <label for="rec-conteudo">Conteúdo *</label>
+              <textarea id="rec-conteudo" rows="5" placeholder="Resumo objetivo com pontos que caem em prova..." required></textarea>
+            </div>
+            <button type="submit" class="primary">Salvar na Base de Estudos</button>
+          </form>
+          <div id="local-create-msg" class="muted" style="margin-top:8px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 6: MERCADO & API -->
     <section id="tab-mercado" class="tab-pane">
       <div class="grid-2">
         <div class="card">
           <div class="card-head">
-            <h3>Câmbio em Tempo Real</h3>
+            <h3>Câmbio &amp; Taxas BCB</h3>
             <button type="button" class="secondary" id="mercado-refresh-btn">Atualizar</button>
           </div>
           <div id="cambio-cards" class="kv-grid"><p class="muted">Carregando...</p></div>
-          <h3 style="margin-top:16px;">Taxas Oficiais (BCB)</h3>
+          <div class="section-title">Taxas Oficiais</div>
           <div id="taxas-cards" class="kv-grid"><p class="muted">Carregando...</p></div>
         </div>
 
         <div class="card">
-          <h3>Explorador Rápido (NCM &amp; Tabela FIPE)</h3>
+          <h3>Explorador Rápido (NCM &amp; FIPE)</h3>
           <form id="ncm-form" class="search-row" style="margin-bottom:12px;">
             <input type="text" id="ncm-input" class="grow" placeholder="Buscar NCM (ex: computador, celular, 84713019)" />
             <button type="submit" class="secondary">Buscar NCM</button>
@@ -544,62 +620,24 @@
               <option value="motos">Motos</option>
               <option value="caminhoes">Caminhões</option>
             </select>
-            <input type="text" id="fipe-codigo" class="grow" placeholder="Código FIPE opcional (ex: 001004-9)" />
-            <button type="submit" class="secondary">Consultar FIPE</button>
+            <input type="text" id="fipe-codigo" class="grow" placeholder="Código FIPE (ex: 001004-9)" />
+            <button type="submit" class="secondary">FIPE</button>
           </form>
-          <div id="mercado-extra-out" style="max-height:310px; overflow:auto;"></div>
+          <div id="mercado-extra-out" style="max-height:280px; overflow:auto;"></div>
         </div>
       </div>
 
       <div class="card">
         <div class="card-head">
           <h3>Saúde das Fontes Externas</h3>
-          <button type="button" class="secondary" id="fontes-refresh-btn">Testar agora</button>
+          <button type="button" class="secondary" id="fontes-refresh-btn">Testar fontes</button>
         </div>
-        <div id="fontes-table"><p class="muted">Clique em "Testar agora" ou aguarde...</p></div>
-      </div>
-    </section>
-
-    <!-- ABA 4: BASE & API -->
-    <section id="tab-base" class="tab-pane">
-      <div class="grid-2">
-        <div class="card">
-          <h3>Adicionar Registro Local</h3>
-          <form id="local-create-form">
-            <div class="field">
-              <label for="rec-titulo">Título *</label>
-              <input type="text" id="rec-titulo" placeholder="Ex: Diferença entre TLS 1.2 e TLS 1.3" required />
-            </div>
-            <div class="field">
-              <label for="rec-categoria">Categoria</label>
-              <input type="text" id="rec-categoria" value="Geral" />
-            </div>
-            <div class="field">
-              <label for="rec-tags">Tags (separadas por vírgula)</label>
-              <input type="text" id="rec-tags" placeholder="Ex: redes, seguranca, tls" />
-            </div>
-            <div class="field">
-              <label for="rec-conteudo">Conteúdo *</label>
-              <textarea id="rec-conteudo" rows="3" required></textarea>
-            </div>
-            <button type="submit" class="primary">Salvar Registro</button>
-          </form>
-          <div id="local-create-msg" class="muted" style="margin-top:8px;"></div>
-        </div>
-
-        <div class="card">
-          <h3>Registros Salvos (<code>data/registros.json</code>)</h3>
-          <div class="search-row" style="margin-bottom:10px;">
-            <input type="text" id="local-filter-input" class="grow" placeholder="Filtrar registros..." />
-            <button type="button" class="secondary" id="local-refresh-btn">Filtrar</button>
-          </div>
-          <div id="local-list" style="max-height:360px; overflow:auto;"></div>
-        </div>
+        <div id="fontes-table"><p class="muted">Aguardando...</p></div>
       </div>
 
       <div class="card">
         <div class="card-head">
-          <h3>Métricas &amp; OpenAPI</h3>
+          <h3>Métricas da API &amp; OpenAPI</h3>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="secondary" id="stats-refresh-btn">Atualizar métricas</button>
             <a class="secondary" href="/api/docs" target="_blank">OpenAPI JSON (/api/docs)</a>
@@ -630,9 +668,8 @@
         : Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
     let activeApiKey = sessionStorage.getItem("api_consulta_key") || "";
-    let lastSearchResponse = null;
+    let activeStudyCategory = "";
 
-    // Tema salvo
     const savedTheme = localStorage.getItem("consulta_theme") || "verde-br";
     document.documentElement.setAttribute("data-theme", savedTheme);
     const themeSel = document.getElementById("theme-select");
@@ -659,12 +696,11 @@
         const target = document.getElementById("tab-" + btn.dataset.tab);
         if (target) target.classList.add("active");
         if (btn.dataset.tab === "bin") loadBinCatalog();
-        if (btn.dataset.tab === "mercado") { loadMercado(); loadFontes(); }
-        if (btn.dataset.tab === "base") { loadLocalRecords(); loadStats(); }
+        if (btn.dataset.tab === "estudos") loadLocalRecords();
+        if (btn.dataset.tab === "mercado") { loadMercado(); loadFontes(); loadStats(); }
       });
     });
 
-    // Atalhos teclado (/ e Esc)
     document.addEventListener("keydown", (e) => {
       const tag = document.activeElement?.tagName;
       if (e.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA") {
@@ -676,11 +712,9 @@
       }
     });
 
-    // Historico local
     function getHistory() {
-      try {
-        return JSON.parse(localStorage.getItem("consulta_history") || "[]");
-      } catch { return []; }
+      try { return JSON.parse(localStorage.getItem("consulta_history") || "[]"); }
+      catch { return []; }
     }
     function pushHistory(q) {
       const list = [q, ...getHistory().filter((x) => x !== q)].slice(0, 6);
@@ -710,7 +744,7 @@
         const { status, data } = await apiFetch("/health");
         if (status === 200 && data.ok) {
           dot.className = "dot ok";
-          text.textContent = `Online · v${data.versao || "2.0.0"}`;
+          text.textContent = `Online · v${data.versao || "2.1.0"}`;
         } else {
           dot.className = "dot err";
           text.textContent = "Instável";
@@ -897,18 +931,18 @@
       }
       if (tipo === "local") {
         const list = r.registros || [];
-        if (!list.length) return `<p class="muted">Nenhum registro encontrado na base local.</p>`;
+        if (!list.length) return `<p class="muted">Nenhum registro encontrado na base de estudos.</p>`;
         return list.map((rec) => `<div class="kv" style="margin-bottom:8px;"><div class="k">${esc(rec.categoria)} · ${(rec.tags || []).map(esc).join(", ")}</div><div class="v">${esc(rec.titulo)}</div><p style="margin:6px 0 0;">${esc(rec.conteudo)}</p></div>`).join("");
       }
       if (tipo === "geral") {
         let html = `<div class="badges" style="margin-bottom:12px;">
-          <span class="badge ok">Local: ${r.resumo?.local_encontrados || 0}</span>
+          <span class="badge ok">Estudos: ${r.resumo?.local_encontrados || 0}</span>
           <span class="badge">Bancos: ${r.resumo?.bancos_encontrados || 0}</span>
           <span class="badge">BINs: ${r.resumo?.bins_encontrados || 0}</span>
           <span class="badge">NCM: ${r.resumo?.ncm_encontrados || 0}</span>
           <span class="badge">Wikipedia: ${r.resumo?.wikipedia_encontrados || 0}</span>
         </div>`;
-        if ((r.local || []).length) html += `<div class="section-title">Base Local</div>` + renderStructured("local", { registros: r.local });
+        if ((r.local || []).length) html += `<div class="section-title">Base de Estudos</div>` + renderStructured("local", { registros: r.local });
         if ((r.bancos || []).length) html += `<div class="section-title">Bancos</div>` + renderStructured("banco", { bancos: r.bancos });
         if ((r.bins || []).length) {
           html += `<div class="section-title">BINs no catálogo</div><table><thead><tr><th>BIN</th><th>Banco</th><th>Bandeira</th><th>Nível</th></tr></thead><tbody>${r.bins
@@ -925,7 +959,7 @@
     function toCsvRows(obj) {
       if (Array.isArray(obj)) return obj;
       if (obj && typeof obj === "object") {
-        for (const k of ["bancos", "itens", "resultados", "feriados", "taxas", "moedas", "registros", "qsa"]) {
+        for (const k of ["bancos", "itens", "resultados", "feriados", "taxas", "moedas", "registros", "qsa", "criterios", "fotos"]) {
           if (Array.isArray(obj[k])) return obj[k];
         }
         return [obj];
@@ -956,15 +990,18 @@
 
       const params = new URLSearchParams({ q, tipo });
       const { status, data } = await apiFetch(`/api/buscar?${params.toString()}`);
-      lastSearchResponse = data;
       if (data.ok) pushHistory(q);
 
       const psCmd = `Invoke-RestMethod "${location.origin}/api/buscar?${params.toString()}"`;
+      const precBadge = data.precisao
+        ? `<span class="badge ${data.precisao.score >= 80 ? "ok" : "warn"}">Precisão: ${esc(data.precisao.score)}/100</span>`
+        : "";
       const meta = `
         <div class="card-head">
           <div class="badges">
             <span class="badge ${data.ok ? "ok" : "err"}">HTTP ${status}</span>
             <span class="badge">Tipo: ${esc(data.tipo || tipo)}</span>
+            ${precBadge}
             <span class="badge">${esc(data.tempo_ms ?? "-")} ms</span>
             <span class="badge ${data.cache === "HIT" ? "ok" : ""}">Cache: ${esc(data.cache || "NONE")}</span>
           </div>
@@ -1014,7 +1051,129 @@
       runSearch(q, tipo);
     });
 
-    // ABA 2: BIN
+    // ABA 2: SCORE
+    async function runScore(q) {
+      const out = document.getElementById("score-output");
+      out.style.display = "block";
+      out.innerHTML = `<p class="muted">Calculando score...</p>`;
+      const { status, data } = await apiFetch(`/api/score?q=${encodeURIComponent(q)}`);
+      if (!data.ok) {
+        out.innerHTML = `<div class="notice err">HTTP ${status}: ${esc(data.erro)}</div>`;
+        return;
+      }
+      const r = data.resultado;
+      const dialClass = r.score >= 80 ? "" : r.score >= 55 ? "medio" : "baixo";
+      const fillColor = r.score >= 80 ? "var(--accent)" : r.score >= 55 ? "var(--gold)" : "var(--err)";
+      out.innerHTML = `
+        <div class="score-hero">
+          <div class="score-dial ${dialClass}">
+            <strong>${esc(r.score)}</strong>
+            <span>/ 100</span>
+          </div>
+          <div style="flex:1; min-width:220px;">
+            <div class="badges" style="margin-bottom:6px;">
+              <span class="badge ok">${esc(r.classificacao)}</span>
+              <span class="badge">Alvo: ${esc(r.alvo)}</span>
+              <span class="badge">Tipo: ${esc(r.tipo_alvo)}</span>
+              <span class="badge">${esc(data.tempo_ms)} ms</span>
+            </div>
+            <div class="muted">${esc(r.escopo)}</div>
+            <div class="score-bar-track"><div class="score-bar-fill" style="width:${Number(r.score)}%; background:${fillColor};"></div></div>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Critério</th><th>Status</th><th>Pontos</th><th>Detalhe</th></tr></thead>
+          <tbody>${(r.criterios || []).map((c) => `
+            <tr>
+              <td>${esc(c.item)}</td>
+              <td><span class="badge ${c.status === "ok" ? "ok" : c.status === "alerta" ? "warn" : "err"}">${esc(c.status)}</span></td>
+              <td><code>${esc(c.pontos)}/${esc(c.maximo)}</code></td>
+              <td>${esc(c.detalhe)}</td>
+            </tr>
+          `).join("")}</tbody>
+        </table>
+        <details><summary>Ver JSON do Score</summary><pre>${esc(JSON.stringify(data, null, 2))}</pre></details>
+      `;
+    }
+
+    document.getElementById("score-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = document.getElementById("score-input").value.trim();
+      if (q) runScore(q);
+    });
+    document.getElementById("score-chips").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      document.getElementById("score-input").value = chip.dataset.s;
+      runScore(chip.dataset.s);
+    });
+
+    // ABA 3: FOTOS
+    async function runFotos(q, limite = "12") {
+      const out = document.getElementById("fotos-output");
+      out.style.display = "block";
+      out.innerHTML = `<p class="muted">Buscando imagens públicas...</p>`;
+      const { status, data } = await apiFetch(`/api/fotos?q=${encodeURIComponent(q)}&limite=${encodeURIComponent(limite)}`);
+      if (!data.ok) {
+        out.innerHTML = `<div class="notice err">HTTP ${status}: ${esc(data.erro)}</div>`;
+        return;
+      }
+      const r = data.resultado;
+      const list = r.fotos || [];
+      const header = `
+        <div class="card-head">
+          <div class="badges">
+            <span class="badge ok">${list.length} foto(s)</span>
+            <span class="badge">Fonte: ${esc(r.fonte)}</span>
+            <span class="badge">${esc(data.tempo_ms)} ms</span>
+          </div>
+          <span class="muted">${esc(r.escopo)}</span>
+        </div>
+      `;
+      if (!list.length) {
+        out.innerHTML = header + `<p class="muted">Nenhuma imagem pública encontrada para "${esc(q)}".</p>`;
+        return;
+      }
+      const grid = `<div class="photo-grid">${list.map((f, idx) => `
+        <div class="photo-card">
+          <img src="${esc(f.thumb)}" alt="${esc(f.titulo)}" loading="lazy" />
+          <div class="photo-meta">
+            <div>
+              <div class="photo-title">${esc(f.titulo)}</div>
+              <div class="photo-sub">${esc(f.fonte)} · ${esc(f.licenca)}${f.largura && f.altura ? ` · ${f.largura}x${f.altura}` : ""}</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <a class="secondary" href="${esc(f.url)}" target="_blank">Abrir</a>
+              <button type="button" class="secondary copy-img-btn" data-url="${esc(f.url)}" data-idx="${idx}">Copiar URL</button>
+            </div>
+          </div>
+        </div>
+      `).join("")}</div>`;
+
+      out.innerHTML = header + grid + `<details><summary>Ver JSON das Fotos</summary><pre>${esc(JSON.stringify(data, null, 2))}</pre></details>`;
+    }
+
+    document.getElementById("fotos-output").addEventListener("click", async (e) => {
+      const btn = e.target.closest(".copy-img-btn");
+      if (!btn) return;
+      await navigator.clipboard.writeText(btn.dataset.url || "").catch(() => {});
+      btn.textContent = "Copiada!";
+      setTimeout(() => (btn.textContent = "Copiar URL"), 1400);
+    });
+    document.getElementById("fotos-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = document.getElementById("fotos-input").value.trim();
+      const lim = document.getElementById("fotos-limit").value;
+      if (q) runFotos(q, lim);
+    });
+    document.getElementById("fotos-chips").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      document.getElementById("fotos-input").value = chip.dataset.f;
+      runFotos(chip.dataset.f, document.getElementById("fotos-limit").value);
+    });
+
+    // ABA 4: BIN
     async function loadBinCatalog() {
       const q = document.getElementById("bin-filter-input").value.trim();
       const box = document.getElementById("bin-catalog-table");
@@ -1026,7 +1185,6 @@
           <td><code>${esc(b.bin)}</code></td><td>${esc(b.banco)}</td><td>${esc(b.bandeira)}</td><td>${esc(b.tipo)}</td><td>${esc(b.nivel)}</td>
         </tr>`).join("")}</tbody></table>`;
     }
-
     document.getElementById("bin-filter-input").addEventListener("input", loadBinCatalog);
     document.getElementById("bin-refresh-btn").addEventListener("click", loadBinCatalog);
     document.getElementById("bin-demo-btn").addEventListener("click", () => {
@@ -1041,9 +1199,7 @@
       const out = document.getElementById("bin-flow-output");
       if (!bin) return;
       const { status, data } = await apiFetch(`/api/bin/${encodeURIComponent(bin)}`);
-      out.innerHTML = data.ok
-        ? renderStructured("bin", data.resultado)
-        : `<div class="notice err">HTTP ${status}: ${esc(data.erro)}</div>`;
+      out.innerHTML = data.ok ? renderStructured("bin", data.resultado) : `<div class="notice err">HTTP ${status}: ${esc(data.erro)}</div>`;
     });
     document.getElementById("bin-flow-form").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -1082,28 +1238,84 @@
       out.innerHTML = html;
     });
 
-    // ABA 3: Mercado & Fontes
+    // ABA 5: BASE DE ESTUDOS
+    async function loadLocalRecords() {
+      const q = document.getElementById("local-filter-input").value.trim();
+      const box = document.getElementById("local-list");
+      const badge = document.getElementById("estudos-count-badge");
+      const params = new URLSearchParams();
+      if (q) params.set("q", q);
+      if (activeStudyCategory) params.set("categoria", activeStudyCategory);
+      const { data } = await apiFetch(`/api/registros?${params.toString()}`);
+      if (!data.ok) { box.innerHTML = `<p class="muted">${esc(data.erro)}</p>`; return; }
+      const items = data.resultado?.registros || [];
+      badge.textContent = `${items.length} tema(s)`;
+      if (!items.length) { box.innerHTML = `<p class="muted">Nenhum tema encontrado.</p>`; return; }
+      box.innerHTML = items.map((rec) => `
+        <div class="kv" style="margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+            <div>
+              <div class="k">
+                ${esc(rec.categoria)} · ${(rec.tags || []).map(esc).join(", ")}
+                ${rec.relevancia_score ? `<span class="badge ok" style="margin-left:6px;">Relevância ${esc(rec.relevancia_score)}%</span>` : ""}
+              </div>
+              <div class="v">${esc(rec.titulo)}</div>
+            </div>
+            <button type="button" class="danger" data-del-id="${esc(rec.id)}">Excluir</button>
+          </div>
+          <p style="margin:6px 0 0;font-size:0.86rem;">${esc(rec.conteudo)}</p>
+        </div>
+      `).join("");
+    }
+    document.getElementById("cat-chips").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      document.querySelectorAll("#cat-chips .chip").forEach((c) => c.classList.remove("active"));
+      chip.classList.add("active");
+      activeStudyCategory = chip.dataset.cat || "";
+      loadLocalRecords();
+    });
+    document.getElementById("local-list").addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-del-id]");
+      if (!btn) return;
+      await apiFetch(`/api/registros/${encodeURIComponent(btn.dataset.delId)}`, { method: "DELETE" });
+      loadLocalRecords();
+    });
+    document.getElementById("local-refresh-btn").addEventListener("click", loadLocalRecords);
+    document.getElementById("local-filter-input").addEventListener("input", loadLocalRecords);
+    document.getElementById("local-create-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById("local-create-msg");
+      const { data } = await apiFetch("/api/registros", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          titulo: document.getElementById("rec-titulo").value,
+          categoria: document.getElementById("rec-categoria").value,
+          tags: document.getElementById("rec-tags").value,
+          conteudo: document.getElementById("rec-conteudo").value,
+        }),
+      });
+      if (data.ok) {
+        msg.textContent = "Anotação salva na base de estudos.";
+        e.target.reset();
+        loadLocalRecords();
+      } else {
+        msg.textContent = data.erro || "Falha ao salvar.";
+      }
+    });
+
+    // ABA 6: MERCADO & API
     async function loadMercado() {
       const [cRes, tRes] = await Promise.all([apiFetch("/api/cambio"), apiFetch("/api/taxas")]);
       const cBox = document.getElementById("cambio-cards");
       const tBox = document.getElementById("taxas-cards");
-      if (cRes.data.ok) {
-        cBox.innerHTML = (cRes.data.resultado.moedas || []).map((m) => `
-          <div class="kv">
-            <div class="k">${esc(m.par)} · ${m.variacao_pct >= 0 ? "+" : ""}${esc(m.variacao_pct)}%</div>
-            <div class="v">${esc(fmtMoney(m.compra))}</div>
-          </div>
-        `).join("");
-      } else {
-        cBox.innerHTML = `<p class="muted">${esc(cRes.data.erro)}</p>`;
-      }
-      if (tRes.data.ok) {
-        tBox.innerHTML = (tRes.data.resultado.taxas || []).map((t) => `
-          <div class="kv"><div class="k">${esc(t.nome)}</div><div class="v">${esc(t.valor)}% a.a.</div></div>
-        `).join("");
-      } else {
-        tBox.innerHTML = `<p class="muted">${esc(tRes.data.erro)}</p>`;
-      }
+      cBox.innerHTML = cRes.data.ok
+        ? (cRes.data.resultado.moedas || []).map((m) => `<div class="kv"><div class="k">${esc(m.par)} · ${m.variacao_pct >= 0 ? "+" : ""}${esc(m.variacao_pct)}%</div><div class="v">${esc(fmtMoney(m.compra))}</div></div>`).join("")
+        : `<p class="muted">${esc(cRes.data.erro)}</p>`;
+      tBox.innerHTML = tRes.data.ok
+        ? (tRes.data.resultado.taxas || []).map((t) => `<div class="kv"><div class="k">${esc(t.nome)}</div><div class="v">${esc(t.valor)}% a.a.</div></div>`).join("")
+        : `<p class="muted">${esc(tRes.data.erro)}</p>`;
     }
 
     async function loadFontes() {
@@ -1113,17 +1325,32 @@
       if (!data.ok) { box.innerHTML = `<p class="muted">${esc(data.erro)}</p>`; return; }
       const list = data.resultado?.fontes || [];
       box.innerHTML = `<table><thead><tr><th>Fonte</th><th>Categoria</th><th>Status</th><th>HTTP</th><th>Latência</th></tr></thead><tbody>${list
-        .map((f) => `<tr>
-          <td>${esc(f.nome)}</td>
-          <td>${esc(f.categoria)}</td>
-          <td><span class="badge ${f.status === "online" ? "ok" : "warn"}">${esc(f.status)}</span></td>
-          <td><code>${esc(f.http)}</code></td>
-          <td>${esc(f.latencia_ms)} ms</td>
-        </tr>`).join("")}</tbody></table>`;
+        .map((f) => `<tr><td>${esc(f.nome)}</td><td>${esc(f.categoria)}</td><td><span class="badge ${f.status === "online" ? "ok" : "warn"}">${esc(f.status)}</span></td><td><code>${esc(f.http)}</code></td><td>${esc(f.latencia_ms)} ms</td></tr>`)
+        .join("")}</tbody></table>`;
+    }
+
+    async function loadStats() {
+      const kpis = document.getElementById("stats-kpis");
+      const recent = document.getElementById("stats-recent");
+      const { data } = await apiFetch("/api/stats");
+      if (!data.ok) { kpis.innerHTML = `<p class="muted">${esc(data.erro)}</p>`; return; }
+      kpis.innerHTML = `
+        <div class="kpi"><div class="num">${esc(data.totalRequests)}</div><div class="lbl">Requisições</div></div>
+        <div class="kpi"><div class="num">${esc(data.cache?.hitRate ?? 0)}%</div><div class="lbl">Hit-Rate Cache</div></div>
+        <div class="kpi"><div class="num">${esc(data.cache?.size ?? 0)}</div><div class="lbl">Itens em Cache</div></div>
+        <div class="kpi"><div class="num">${esc(data.errors)}</div><div class="lbl">Erros (4xx/5xx)</div></div>
+      `;
+      const list = data.recent || [];
+      recent.innerHTML = list.length
+        ? `<table><thead><tr><th>Hora</th><th>Tipo</th><th>Consulta</th><th>Status</th><th>Cache</th><th>Tempo</th></tr></thead><tbody>${list
+            .map((r) => `<tr><td>${esc(r.timestamp.slice(11, 19))}</td><td>${esc(r.tipo)}</td><td><code>${esc(r.query)}</code></td><td>${esc(r.status)}</td><td>${esc(r.cache)}</td><td>${esc(r.durationMs)} ms</td></tr>`)
+            .join("")}</tbody></table>`
+        : `<p class="muted">Nenhuma consulta registrada ainda.</p>`;
     }
 
     document.getElementById("mercado-refresh-btn").addEventListener("click", loadMercado);
     document.getElementById("fontes-refresh-btn").addEventListener("click", loadFontes);
+    document.getElementById("stats-refresh-btn").addEventListener("click", loadStats);
     document.getElementById("ncm-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const q = document.getElementById("ncm-input").value.trim();
@@ -1149,74 +1376,6 @@
       }
     });
 
-    // ABA 4: Base & API
-    async function loadLocalRecords() {
-      const q = document.getElementById("local-filter-input").value.trim();
-      const box = document.getElementById("local-list");
-      const { data } = await apiFetch(`/api/registros?q=${encodeURIComponent(q)}`);
-      if (!data.ok) { box.innerHTML = `<p class="muted">${esc(data.erro)}</p>`; return; }
-      const items = data.resultado?.registros || [];
-      if (!items.length) { box.innerHTML = `<p class="muted">Nenhum registro encontrado.</p>`; return; }
-      box.innerHTML = items.map((rec) => `
-        <div class="kv" style="margin-bottom:10px;">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-            <div><div class="k">${esc(rec.categoria)} · ${(rec.tags || []).map(esc).join(", ")}</div><div class="v">${esc(rec.titulo)}</div></div>
-            <button type="button" class="danger" data-del-id="${esc(rec.id)}">Excluir</button>
-          </div>
-          <p style="margin:6px 0 0;font-size:0.86rem;">${esc(rec.conteudo)}</p>
-        </div>
-      `).join("");
-    }
-    document.getElementById("local-list").addEventListener("click", async (e) => {
-      const btn = e.target.closest("[data-del-id]");
-      if (!btn) return;
-      await apiFetch(`/api/registros/${encodeURIComponent(btn.dataset.delId)}`, { method: "DELETE" });
-      loadLocalRecords();
-    });
-    document.getElementById("local-refresh-btn").addEventListener("click", loadLocalRecords);
-    document.getElementById("local-filter-input").addEventListener("input", loadLocalRecords);
-    document.getElementById("local-create-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const msg = document.getElementById("local-create-msg");
-      const { data } = await apiFetch("/api/registros", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          titulo: document.getElementById("rec-titulo").value,
-          categoria: document.getElementById("rec-categoria").value,
-          tags: document.getElementById("rec-tags").value,
-          conteudo: document.getElementById("rec-conteudo").value,
-        }),
-      });
-      if (data.ok) {
-        msg.textContent = "Registro salvo.";
-        e.target.reset();
-        document.getElementById("rec-categoria").value = "Geral";
-        loadLocalRecords();
-      } else {
-        msg.textContent = data.erro || "Falha ao salvar.";
-      }
-    });
-
-    async function loadStats() {
-      const kpis = document.getElementById("stats-kpis");
-      const recent = document.getElementById("stats-recent");
-      const { data } = await apiFetch("/api/stats");
-      if (!data.ok) { kpis.innerHTML = `<p class="muted">${esc(data.erro)}</p>`; return; }
-      kpis.innerHTML = `
-        <div class="kpi"><div class="num">${esc(data.totalRequests)}</div><div class="lbl">Requisições</div></div>
-        <div class="kpi"><div class="num">${esc(data.cache?.hitRate ?? 0)}%</div><div class="lbl">Hit-Rate Cache</div></div>
-        <div class="kpi"><div class="num">${esc(data.cache?.size ?? 0)}</div><div class="lbl">Itens em Cache</div></div>
-        <div class="kpi"><div class="num">${esc(data.errors)}</div><div class="lbl">Erros (4xx/5xx)</div></div>
-      `;
-      const list = data.recent || [];
-      recent.innerHTML = list.length
-        ? `<table><thead><tr><th>Hora</th><th>Tipo</th><th>Consulta</th><th>Status</th><th>Cache</th><th>Tempo</th></tr></thead><tbody>${list
-            .map((r) => `<tr><td>${esc(r.timestamp.slice(11, 19))}</td><td>${esc(r.tipo)}</td><td><code>${esc(r.query)}</code></td><td>${esc(r.status)}</td><td>${esc(r.cache)}</td><td>${esc(r.durationMs)} ms</td></tr>`)
-            .join("")}</tbody></table>`
-        : `<p class="muted">Nenhuma consulta registrada ainda.</p>`;
-    }
-    document.getElementById("stats-refresh-btn").addEventListener("click", loadStats);
     document.getElementById("api-key-input").value = activeApiKey;
     document.getElementById("save-api-key-btn").addEventListener("click", () => {
       activeApiKey = document.getElementById("api-key-input").value.trim();

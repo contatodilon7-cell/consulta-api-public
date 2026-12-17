@@ -1,4 +1,4 @@
-// language: Node 22 ESM — API de Consulta Geral + BIN (Painel Unico v2.0)
+// language: Node 22 ESM — API de Consulta Geral + Score + Fotos + BIN v2.1
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -8,6 +8,7 @@ import { buildOpenApiSpec } from "./lib/openapi.js";
 import {
   cache,
   checkProvidersHealth,
+  computeConfidence,
   queryBankByCode,
   queryBin,
   queryCambio,
@@ -18,8 +19,10 @@ import {
   queryFeriados,
   queryFipeMarcas,
   queryFipePreco,
+  queryFotos,
   queryIp,
   queryNcm,
+  queryScore,
   queryTaxas,
   queryUf,
   queryWiki,
@@ -143,6 +146,8 @@ function sendProviderResult(res, startMs, tipo, consulta, result, rateHeaders) {
     );
   }
 
+  const precisao = computeConfidence(tipo, result.dados);
+
   return sendJson(
     res,
     result.status || 200,
@@ -152,6 +157,7 @@ function sendProviderResult(res, startMs, tipo, consulta, result, rateHeaders) {
       consulta,
       tempo_ms: tempoMs,
       cache: cacheHeader,
+      precisao,
       resultado: result.dados,
     },
     { ...rateHeaders, "X-Cache": cacheHeader }
@@ -177,11 +183,11 @@ const server = http.createServer(async (req, res) => {
     return sendJson(res, 200, {
       ok: true,
       servico: "api-consulta-painel",
-      versao: "2.0.0",
+      versao: "2.1.0",
       node: process.version,
       uptime_s: Math.floor(process.uptime()),
       api_key_ativa: Boolean(API_KEY),
-      escopo: "Dados publicos gerais, metadados publicos de BIN (sem live/CVV) e base local de estudos.",
+      escopo: "Dados publicos gerais, score tecnico/cadastral publico, fotos abertas, metadados publicos de BIN (sem live/CVV) e base de estudos.",
     });
   }
 
@@ -233,6 +239,19 @@ const server = http.createServer(async (req, res) => {
       if (req.method === "GET" && pathname === "/api/fontes") {
         const result = await checkProvidersHealth();
         return sendProviderResult(res, startMs, "fontes", "fontes", result, rateHeaders);
+      }
+
+      if (req.method === "GET" && pathname === "/api/fotos") {
+        const q = url.searchParams.get("q") || "";
+        const limite = url.searchParams.get("limite") || "12";
+        const result = await queryFotos(q, limite);
+        return sendProviderResult(res, startMs, "fotos", q, result, rateHeaders);
+      }
+
+      if (req.method === "GET" && pathname === "/api/score") {
+        const q = url.searchParams.get("q") || "";
+        const result = await queryScore(q);
+        return sendProviderResult(res, startMs, "score", q, result, rateHeaders);
       }
 
       if (req.method === "GET" && pathname === "/api/buscar") {
@@ -481,7 +500,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`API de Consulta Geral + BIN v2.0 rodando em http://${HOST}:${PORT}`);
+  console.log(`API de Consulta Geral + Score + Fotos + BIN v2.1 rodando em http://${HOST}:${PORT}`);
 });
 
 function shutdown() {
