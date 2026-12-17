@@ -1344,20 +1344,30 @@
         const ufs = Array.isArray(r.ufs_regiao) && r.ufs_regiao.length ? r.ufs_regiao.join(", ") : "—";
         const dvs = r.digitos_verificadores ? `D1=${r.digitos_verificadores.d1} · D2=${r.digitos_verificadores.d2}` : "—";
         const baseHits = r.base_propria?.total || 0;
-        const kycStatus = r.conectores?.kyc_comercial?.configurado
-          ? (r.conectores?.kyc_comercial?.erro ? `API Própria erro: ${r.conectores.kyc_comercial.erro}` : "API Própria ativa")
-          : "API Própria não plugada (Conectores -> KYC)";
-        const cguStatus = r.conectores?.cgu_sancoes?.configurado ? "Conector CGU ativo" : "CGU sem chave (BYO-API)";
         const fc = r.ficha_completa;
+        const hasFicha = Boolean(fc && (fc.cadastral?.nome || fc.raw?.nome));
+        const kycErro = r.conectores?.kyc_comercial?.erro;
+        const kycStatus = !r.conectores?.kyc_comercial?.configurado
+          ? "API Própria não plugada (Conectores → KYC)"
+          : (kycErro ? `API Própria erro: ${kycErro}` : (hasFicha ? "API Própria · ficha carregada" : "API Própria ativa · CPF sem registro na base"));
+        const cguStatus = r.conectores?.cgu_sancoes?.configurado ? "Conector CGU ativo" : "CGU sem chave (BYO-API)";
         const nivelNome = fc?.nivel?.nome || (r.nivel ? `Nível ${r.nivel}` : "Nível 3 · Tudo 360");
-        html = `<div class="alert-line ${r.valido ? "ok" : "critico"}"><span class="badge ${r.valido ? "ok" : "critico"}">${r.valido ? "CPF VÁLIDO (MOD-11)" : "CPF INVÁLIDO"}</span><span class="mono"><strong>${esc(r.formatado)}</strong></span><span class="badge ok">${esc(nivelNome)}</span>${fc?.score ? `<span class="badge ${fc.score.valor >= 700 ? "ok" : fc.score.valor >= 400 ? "atencao" : "critico"}">Score ${esc(fc.score.valor)}${fc.score.faixa ? ` · ${esc(fc.score.faixa)}` : ""}</span>` : ""}</div>` +
-          renderKV([
+        const escopoTxt = hasFicha
+          ? "Mod-11 + ficha completa da API Própria (cadastro autorizado)."
+          : (r.aviso || "Validação Mod-11 apenas — sem ficha cadastral para este CPF.");
+        html = `<div class="alert-line ${r.valido ? "ok" : "critico"}"><span class="badge ${r.valido ? "ok" : "critico"}">${r.valido ? "CPF VÁLIDO (MOD-11)" : "CPF INVÁLIDO"}</span><span class="mono"><strong>${esc(r.formatado)}</strong></span><span class="badge ok">${esc(nivelNome)}</span>${fc?.score ? `<span class="badge ${fc.score.valor >= 700 ? "ok" : fc.score.valor >= 400 ? "atencao" : "critico"}">Score ${esc(fc.score.valor)}${fc.score.faixa ? ` · ${esc(fc.score.faixa)}` : ""}</span>` : ""}</div>`;
+        if (hasFicha) {
+          html += `<div class="ok-box" style="margin:10px 0;">Ficha da API Própria carregada · ${esc(fc.cadastral?.nome || fc.raw?.nome || "registro")} · Base CSV local: ${baseHits} hit(s)</div>`;
+        } else if (r.valido) {
+          html += `<div class="err-box" style="margin:10px 0;">CPF válido no dígito verificador, mas <strong>sem ficha</strong> na API Própria. Demo com dados: <code>52998224725</code>. Cadastre novos via <code>POST /registros</code> na API KYC.</div>`;
+        }
+        html += renderKV([
             ["Região Fiscal Emissora", r.regiao_fiscal],
             ["UFs da Região", ufs],
             ["Dígitos Verificadores", dvs, true],
-            ["Base Própria", `${baseHits} registro(s) encontrado(s)`],
-            ["Conectores", `${kycStatus} · ${cguStatus}`],
-            ["Escopo", r.aviso]
+            ["Base CSV (painel)", `${baseHits} registro(s) — planilha local, separado da API KYC`],
+            ["API Própria / CGU", `${kycStatus} · ${cguStatus}`],
+            ["Escopo", escopoTxt]
           ]);
         if (fc) {
           const c = fc.cadastral || {};
