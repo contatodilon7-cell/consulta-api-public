@@ -1,21 +1,30 @@
-// language: Node 22 ESM — API de Consulta Geral + Score + Fotos + BIN v2.1
+// language: Node 22 ESM — CONSULTA BR v3.0.0 (Empresarial, Fiscal, BCB, Score, Fotos & Estudos TI)
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  decodeBoleto,
+  decodeNfeKey,
+  generatePixPayload,
+  validateCpf,
+} from "./lib/business.js";
 import { Metrics, RateLimiter } from "./lib/cache.js";
 import { buildOpenApiSpec } from "./lib/openapi.js";
 import {
   cache,
   checkProvidersHealth,
   computeConfidence,
+  getSyncStatus,
   queryBankByCode,
+  queryBcbSeries,
   queryBin,
   queryCambio,
   queryCep,
   queryCnpj,
   queryDdd,
   queryDomain,
+  queryDossie,
   queryFeriados,
   queryFipeMarcas,
   queryFipePreco,
@@ -26,7 +35,9 @@ import {
   queryTaxas,
   queryUf,
   queryWiki,
+  runBatchQuery,
   searchBanks,
+  syncOfficialBases,
   universalSearch,
 } from "./lib/providers.js";
 import {
@@ -36,7 +47,7 @@ import {
   listRecords,
   securityFlow,
 } from "./lib/store.js";
-import { luhnCheck } from "./lib/validators.js";
+import { isValidCnpj, luhnCheck, onlyDigits } from "./lib/validators.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, "public");
@@ -183,11 +194,11 @@ const server = http.createServer(async (req, res) => {
     return sendJson(res, 200, {
       ok: true,
       servico: "api-consulta-painel",
-      versao: "2.1.0",
+      versao: "3.0.0",
       node: process.version,
       uptime_s: Math.floor(process.uptime()),
       api_key_ativa: Boolean(API_KEY),
-      escopo: "Dados publicos gerais, score tecnico/cadastral publico, fotos abertas, metadados publicos de BIN (sem live/CVV) e base de estudos.",
+      escopo: "Central empresarial e TI: dossie CNPJ, lote CSV, NF-e/Boleto/PIX, BCB SGS, dados publicos, score, fotos abertas, metadados BIN (sem live/CVV) e 26 guias.",
     });
   }
 
@@ -239,6 +250,109 @@ const server = http.createServer(async (req, res) => {
       if (req.method === "GET" && pathname === "/api/fontes") {
         const result = await checkProvidersHealth();
         return sendProviderResult(res, startMs, "fontes", "fontes", result, rateHeaders);
+      }
+
+      if (req.method === "GET" && pathname === "/api/bcb") {
+        const result = await queryBcbSeries();
+        return sendProviderResult(res, startMs, "bcb", "bcb-sgs", result, rateHeaders);
+      }
+
+      if (req.method === "GET" && pathname === "/api/atualizacoes") {
+        const result = getSyncStatus();
+        return sendProviderResult(res, startMs, "atualizacoes", "status", result, rateHeaders);
+      }
+
+      if (req.method === "POST" && pathname === "/api/atualizacoes/sync") {
+        const result = await syncOfficialBases();
+        return sendProviderResult(res, startMs, "atualizacoes", "sync", result, rateHeaders);
+      }
+
+      if (req.method === "GET" && pathname.startsWith("/api/dossie/")) {
+        const cnpj = decodeURIComponent(pathname.slice("/api/dossie/".length));
+        const result = await queryDossie(cnpj);
+        return sendProviderResult(res, startMs, "dossie", cnpj, result, rateHeaders);
+      }
+
+      if (req.method === "POST" && pathname === "/api/lote") {
+        const body = await readJsonBody(req);
+        const result = await runBatchQuery(body);
+        return sendProviderResult(res, startMs, "lote", body?.tipo || "lote", result, rateHeaders);
+      }
+
+      if (req.method === "POST" && pathname === "/api/validar") {
+        const body = await readJsonBody(req);
+        const tipo = String(body?.tipo || "").trim().toLowerCase();
+
+        if (tipo === "cpf") {
+          const r = validateCpf(body.valor);
+          return sendProviderResult(res, startMs, "validacao", "cpf", { ...r, cacheStatus: "NONE" }, rateHeaders);
+        }
+
+        if (tipo === "cnpj") {
+          const digits = onlyDigits(body.valor);
+          const valido = isValidCnpj(digits);
+          const formatado =
+            digits.length === 14
+              ? `${digits.slice(0, 2)}.${digits.slice(2, 5)}.${digits.slice(5, 8)}/${digits.slice(8, 12)}-${digits.slice(12, 14)}`
+              : digits;
+          return sendProviderResult(
+            res,
+            startMs,
+            "validacao",
+            "cnpj",
+            {
+              ok: digits.length === 14,
+              status: digits.length === 14 ? 200 : 400,
+              erro: digits.length === 14 ? undefined : "CNPJ deve ter 14 digitos.",
+              cacheStatus: "NONE",
+              dados: { tipo: "cnpj", valido, formatado },
+            },
+            rateHeaders
+          );
+        }
+
+        if (tipo === "nfe") {
+          const r = decodeNfeKey(body.valor);
+          if (r.ok && r.dados.valido) {
+            const cnpjRes = await queryCnpj(r.dados.cnpj_emitente).catch(() => null);
+            if (cnpjRes?.ok) {
+              r.dados.emitente = {
+                razao_social: cnpjRes.dados.razao_social,
+                nome_fantasia: cnpjRes.dados.nome_fantasia,
+                situacao: cnpjRes.dados.situacao,
+                municipio: cnpjRes.dados.endereco?.municipio,
+                uf: cnpjRes.dados.endereco?.uf,
+              };
+            }
+          }
+          return sendProviderResult(res, startMs, "validacao", "nfe", { ...r, cacheStatus: "NONE" }, rateHeaders);
+        }
+
+        if (tipo === "boleto") {
+          const r = decodeBoleto(body.valor);
+          if (r.ok) {
+            const bankRes = await queryBankByCode(r.dados.banco_codigo).catch(() => null);
+            if (bankRes?.ok) {
+              r.dados.banco_nome = bankRes.dados.nome;
+              r.dados.banco_completo = bankRes.dados.nome_completo;
+            }
+          }
+          return sendProviderResult(res, startMs, "validacao", "boleto", { ...r, cacheStatus: "NONE" }, rateHeaders);
+        }
+
+        if (tipo === "pix") {
+          const r = generatePixPayload(body);
+          return sendProviderResult(res, startMs, "validacao", "pix", { ...r, cacheStatus: "NONE" }, rateHeaders);
+        }
+
+        return sendProviderResult(
+          res,
+          startMs,
+          "validacao",
+          tipo || "desconhecido",
+          { ok: false, status: 400, cacheStatus: "NONE", erro: "Informe tipo: nfe, boleto, cpf, cnpj ou pix." },
+          rateHeaders
+        );
       }
 
       if (req.method === "GET" && pathname === "/api/fotos") {
@@ -500,7 +614,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`API de Consulta Geral + Score + Fotos + BIN v2.1 rodando em http://${HOST}:${PORT}`);
+  console.log(`API CONSULTA BR v3.0.0 rodando em http://${HOST}:${PORT}`);
 });
 
 function shutdown() {

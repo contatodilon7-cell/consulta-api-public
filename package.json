@@ -1,7 +1,7 @@
 {
   "name": "api-consulta-painel",
-  "version": "2.1.0",
-  "description": "API unificada de consulta de dados publicos, score tecnico/cadastral publico, fotos abertas, metadados de BIN e base de estudos de TI.",
+  "version": "3.0.0",
+  "description": "CONSULTA BR — Central Empresarial, Fiscal & TI (Dossie CNPJ, Lote CSV, NF-e, Boleto, PIX EMV, BCB SGS, Score, Fotos, BIN metadados e 26 guias).",
   "type": "module",
   "scripts": {
     "start": "node server.js",

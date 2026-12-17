@@ -1,4 +1,4 @@
-// Suite automatizada v2.1 da API de Consulta Geral + Score + Fotos + BIN.
+// Suite automatizada v3.0.0 da Central Empresarial, Fiscal & TI.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import path from "node:path";
@@ -7,6 +7,62 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const TEST_PORT = 3899;
 const BASE_URL = `http://127.0.0.1:${TEST_PORT}`;
+
+function mod11Key(body43) {
+  let sum = 0;
+  let w = 2;
+  for (let i = body43.length - 1; i >= 0; i--) {
+    sum += Number(body43[i]) * w;
+    w = w === 9 ? 2 : w + 1;
+  }
+  const rem = sum % 11;
+  return body43 + String(rem < 2 ? 0 : 11 - rem);
+}
+
+function makeCpf(base9) {
+  const digits = base9.split("").map(Number);
+  const calc = (arr) => {
+    let s = 0;
+    for (let i = 0; i < arr.length; i++) s += arr[i] * (arr.length + 1 - i);
+    const r = (s * 10) % 11;
+    return r === 10 ? 0 : r;
+  };
+  const d1 = calc(digits);
+  const d2 = calc([...digits, d1]);
+  return digits.join("") + d1 + d2;
+}
+
+function mod10Field(str) {
+  let sum = 0;
+  let w = 2;
+  for (let i = str.length - 1; i >= 0; i--) {
+    let p = Number(str[i]) * w;
+    if (p > 9) p = Math.floor(p / 10) + (p % 10);
+    sum += p;
+    w = w === 2 ? 1 : 2;
+  }
+  const r = sum % 10;
+  return r === 0 ? 0 : 10 - r;
+}
+
+function makeValidBoleto47() {
+  const beforeDv = "0019";
+  const afterDv = "100000000150001234567890123456789012345";
+  const raw43 = beforeDv + afterDv;
+  let sum = 0;
+  let w = 2;
+  for (let i = raw43.length - 1; i >= 0; i--) {
+    sum += Number(raw43[i]) * w;
+    w = w === 9 ? 2 : w + 1;
+  }
+  const rem = sum % 11;
+  const dvG = rem === 0 || rem === 1 || rem === 10 ? 1 : 11 - rem;
+  const barcode = beforeDv + String(dvG) + afterDv;
+  const c1 = barcode.slice(0, 4) + barcode.slice(19, 24);
+  const c2 = barcode.slice(24, 34);
+  const c3 = barcode.slice(34, 44);
+  return c1 + mod10Field(c1) + c2 + mod10Field(c2) + c3 + mod10Field(c3) + dvG + barcode.slice(5, 19);
+}
 
 async function waitForHealth(timeoutMs = 8000) {
   const start = Date.now();
@@ -51,13 +107,13 @@ async function runTests() {
       console.log(`OK [${passed}] ${name}`);
     };
 
-    // 1. /health v2.1
+    // 1. /health v3.0.0
     {
       const r = await req("/health");
       assert.equal(r.status, 200);
       assert.equal(r.body.ok, true);
-      assert.equal(r.body.versao, "2.1.0");
-      check("GET /health -> 200 (v2.1.0)");
+      assert.equal(r.body.versao, "3.0.0");
+      check("GET /health -> 200 (v3.0.0)");
     }
 
     // 2. /api/docs
@@ -67,7 +123,12 @@ async function runTests() {
       assert.equal(r.body.openapi, "3.0.3");
       assert.ok(r.body.paths["/api/fotos"]);
       assert.ok(r.body.paths["/api/score"]);
-      check("GET /api/docs -> OpenAPI 3.0.3 (inclui /api/fotos e /api/score)");
+      assert.ok(r.body.paths["/api/dossie/{cnpj}"]);
+      assert.ok(r.body.paths["/api/lote"]);
+      assert.ok(r.body.paths["/api/validar"]);
+      assert.ok(r.body.paths["/api/bcb"]);
+      assert.ok(r.body.paths["/api/atualizacoes"]);
+      check("GET /api/docs -> OpenAPI 3.0.3 com rotas v3.0.0");
     }
 
     // 3. CEP + Cache HIT + precisao
@@ -192,11 +253,11 @@ async function runTests() {
       check("Banco, DNS/TLS, IP, Cambio, Taxas, NCM, FIPE, DDD, UF, Feriados e Fontes");
     }
 
-    // 9. Base de Estudos (20+ temas + ranking relevancia + CRUD)
+    // 9. Base de Estudos (26+ temas + ranking relevancia + CRUD)
     {
       const all = await req("/api/registros");
       assert.equal(all.status, 200);
-      assert.ok(all.body.resultado.total >= 20, `Esperado >= 20 temas, veio ${all.body.resultado.total}`);
+      assert.ok(all.body.resultado.total >= 26, `Esperado >= 26 temas, veio ${all.body.resultado.total}`);
 
       const ranked = await req("/api/registros?q=LGPD");
       assert.equal(ranked.status, 200);
@@ -207,10 +268,10 @@ async function runTests() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          titulo: "Registro Temporario Teste v2.1",
+          titulo: "Registro Temporario Teste v3.0",
           categoria: "Teste",
-          tags: ["tmp", "v21"],
-          conteudo: "Teste CRUD v2.1.",
+          tags: ["tmp", "v30"],
+          conteudo: "Teste CRUD v3.0.",
         }),
       });
       assert.equal(created.status, 201);
@@ -219,10 +280,93 @@ async function runTests() {
       const deleted = await req(`/api/registros/${encodeURIComponent(id)}`, { method: "DELETE" });
       assert.equal(deleted.status, 200);
       assert.equal(deleted.body.resultado.removido, true);
-      check("Base de estudos (20+ temas, relevancia_score e CRUD)");
+      check("Base de estudos (26+ temas, relevancia_score e CRUD)");
     }
 
-    // 10. Stats e HTML
+    // 10. Empresarial: Dossie CNPJ, BCB SGS, Lote CSV, Validadores Fiscais & Atualizacoes
+    {
+      const [rBcb, rDossie] = await Promise.all([
+        req("/api/bcb"),
+        req("/api/dossie/00000000000191"),
+      ]);
+      assert.equal(rBcb.status, 200);
+      assert.ok(Array.isArray(rBcb.body.resultado.indicadores) && rBcb.body.resultado.indicadores.length === 4);
+
+      assert.equal(rDossie.status, 200);
+      assert.match(rDossie.body.resultado.empresa.razao_social, /BANCO DO BRASIL/i);
+      assert.ok(typeof rDossie.body.resultado.score_cadastral.score === "number");
+      assert.ok(Array.isArray(rDossie.body.resultado.alertas_empresariais));
+
+      const rLote = await req("/api/lote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tipo: "cep", itens: ["01001-000", "20040-002"] }),
+      });
+      assert.equal(rLote.status, 200);
+      assert.equal(rLote.body.resultado.total, 2);
+      assert.equal(rLote.body.resultado.sucessos, 2);
+
+      const cpfValid = makeCpf("123456789");
+      const nfeValid = mod11Key("3526050000000000019155001000000123187654321");
+      const boletoValid = makeValidBoleto47();
+
+      const [rCpfOk, rCpfBad, rNfe, rBoleto, rPix] = await Promise.all([
+        req("/api/validar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ tipo: "cpf", valor: cpfValid }),
+        }),
+        req("/api/validar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ tipo: "cpf", valor: "11111111111" }),
+        }),
+        req("/api/validar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ tipo: "nfe", valor: nfeValid }),
+        }),
+        req("/api/validar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ tipo: "boleto", valor: boletoValid }),
+        }),
+        req("/api/validar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            tipo: "pix",
+            chave: "financeiro@empresa.com.br",
+            nome: "EMPRESA TESTE",
+            cidade: "SAO PAULO",
+            valor: "149.90",
+            txid: "PED123",
+          }),
+        }),
+      ]);
+
+      assert.equal(rCpfOk.body.resultado.valido, true);
+      assert.equal(rCpfBad.body.resultado.valido, false);
+      assert.equal(rNfe.body.resultado.valido, true);
+      assert.equal(rNfe.body.resultado.uf, "SP");
+      assert.equal(rBoleto.body.resultado.valido, true);
+      assert.equal(rBoleto.body.resultado.banco_codigo, "001");
+      assert.equal(rPix.status, 200);
+      assert.ok(rPix.body.resultado.payload.startsWith("000201"));
+      assert.equal(rPix.body.resultado.crc16.length, 4);
+
+      const rSync = await req("/api/atualizacoes/sync", { method: "POST" });
+      assert.equal(rSync.status, 200);
+      assert.ok(rSync.body.resultado.ultima_sincronizacao);
+
+      const rAtu = await req("/api/atualizacoes");
+      assert.equal(rAtu.status, 200);
+      assert.equal(rAtu.body.resultado.versao_atual, "3.0.0");
+
+      check("Empresarial (BCB SGS, Dossie CNPJ, Lote CSV, CPF, NF-e 44d, Boleto 47d, PIX EMV e Sync)");
+    }
+
+    // 11. Stats e HTML com 7 abas (Empresarial + 10 blocos)
     {
       const stats = await req("/api/stats");
       assert.equal(stats.status, 200);
@@ -230,7 +374,13 @@ async function runTests() {
       const html = await req("/");
       assert.equal(html.status, 200);
       assert.match(html.headers.get("content-type") || "", /text\/html/);
-      check("GET /api/stats e GET / (HTML)");
+      for (const id of [
+        "tab-empresarial", "block-cep", "block-cnpj", "block-bancos", "block-dns", "block-ip",
+        "block-ddd", "block-uf", "block-feriados", "block-geral", "block-ncmfipe",
+      ]) {
+        assert.ok(html.body.includes(id), `Bloco/aba ausente no HTML: ${id}`);
+      }
+      check("GET /api/stats e GET / (HTML 7 abas + tab-empresarial + 10 blocos)");
     }
 
     console.log(`\nTodas as ${passed} verificacoes passaram.`);
@@ -242,6 +392,7 @@ async function runTests() {
     });
     if (stderrLog.trim()) {
       console.error("STDERR do servidor:", stderrLog);
+      process.exitCode = 1;
     }
   }
 }
