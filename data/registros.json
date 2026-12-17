@@ -1,0 +1,87 @@
+[
+  {
+    "id": "seed-osi-tcpip",
+    "titulo": "Modelo OSI vs TCP/IP",
+    "categoria": "Redes",
+    "tags": [
+      "redes",
+      "osi",
+      "tcp",
+      "ip",
+      "concurso"
+    ],
+    "conteudo": "O modelo OSI tem 7 camadas (Fisica, Enlace, Rede, Transporte, Sessao, Apresentacao, Aplicacao). O modelo TCP/IP condensa em 4 camadas (Acesso a Rede, Internet, Transporte, Aplicacao). TCP oferece entrega confiavel orientada a conexao (handshake em 3 vias); UDP e sem conexao e foca em baixa latencia.",
+    "criadoEm": "2026-12-17T06:00:00.000Z"
+  },
+  {
+    "id": "seed-http-status",
+    "titulo": "Codigos de Status HTTP (2xx, 3xx, 4xx, 5xx)",
+    "categoria": "Desenvolvimento Web",
+    "tags": [
+      "http",
+      "api",
+      "rest",
+      "status",
+      "web"
+    ],
+    "conteudo": "2xx indica sucesso (200 OK, 201 Created, 204 No Content). 3xx indica redirecionamento (301 Permanente, 302 Temporario). 4xx indica erro do cliente (400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 429 Too Many Requests). 5xx indica erro interno ou indisponibilidade no servidor (500, 502, 503, 504).",
+    "criadoEm": "2026-12-17T06:00:00.000Z"
+  },
+  {
+    "id": "seed-lgpd",
+    "titulo": "LGPD (Lei 13.709/2018) - Principios e Bases Legais",
+    "categoria": "Legislacao e Governanca",
+    "tags": [
+      "lgpd",
+      "privacidade",
+      "anpd",
+      "dados",
+      "concurso"
+    ],
+    "conteudo": "A LGPD regula o tratamento de dados pessoais no Brasil. Principios centrais: finalidade, adequacao, necessidade, livre acesso, qualidade dos dados, transparencia, seguranca, prevencao, nao discriminacao e responsabilizacao. Dados sensiveis exigem protecao reforcada. A ANPD fiscaliza e aplica sancoes administrativas.",
+    "criadoEm": "2026-12-17T06:00:00.000Z"
+  },
+  {
+    "id": "seed-acid",
+    "titulo": "Bancos de Dados Relacionais - Propriedades ACID",
+    "categoria": "Banco de Dados",
+    "tags": [
+      "sql",
+      "acid",
+      "transacoes",
+      "sgbd",
+      "banco"
+    ],
+    "conteudo": "ACID garante confiabilidade transacional: Atomicidade (tudo ou nada), Consistencia (regras e restricoes preservadas), Isolamento (execucoes concorrentes nao interferem entre si) e Durabilidade (apos commit, dados persistem mesmo em falha de energia).",
+    "criadoEm": "2026-12-17T06:00:00.000Z"
+  },
+  {
+    "id": "seed-sfn-pix-ispb",
+    "titulo": "Sistema Financeiro Nacional - PIX, COMPE e ISPB",
+    "categoria": "Mercado Bancario",
+    "tags": [
+      "banco",
+      "ispb",
+      "compe",
+      "pix",
+      "bacen",
+      "sfn"
+    ],
+    "conteudo": "COMPE e o codigo de 3 digitos usado tradicionalmente em compensacao e TED (ex: 001 BB, 237 Bradesco, 341 Itau, 260 Nubank). ISPB e o identificador de 8 digitos do Sistema de Pagamentos Brasileiro gerido pelo Banco Central, obrigatorio no STR e no arranjo PIX.",
+    "criadoEm": "2026-12-17T06:00:00.000Z"
+  },
+  {
+    "id": "seed-seguranca-cid",
+    "titulo": "Seguranca da Informacao - Triade CID",
+    "categoria": "Seguranca",
+    "tags": [
+      "seguranca",
+      "cid",
+      "cia",
+      "criptografia",
+      "autenticacao"
+    ],
+    "conteudo": "Pilares basicos: Confidencialidade (acesso apenas por autorizados, ex: criptografia), Integridade (dados nao alterados indevidamente, ex: hash SHA-256 e assinatura digital) e Disponibilidade (servico acessivel quando necessario, ex: redundancia e backup). Complementos comuns em provas: Autenticidade e Nao Repudio.",
+    "criadoEm": "2026-12-17T06:00:00.000Z"
+  }
+]
