@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="verde-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CONSULTA BR · Central de Dados & APIs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #060807;
+      --surface: #0c100e;
+      --surface-2: #121815;
+      --line: rgba(255, 255, 255, 0.08);
+      --line-strong: rgba(255, 255, 255, 0.16);
+      --ink: #f1f5f2;
+      --ink-2: #9aa79f;
+      --ink-3: #647269;
+      --accent: #00c247;
+      --accent-soft: rgba(0, 194, 71, 0.12);
+      --accent-ink: #03170b;
+      --gold: #f5c814;
+      --blue: #1e5ce6;
+      --err: #e5484d;
+      --warn: #f5c814;
+      --font-display: "Chakra Petch", system-ui, -apple-system, sans-serif;
+      --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+      --radius: 10px;
+    }
+    html[data-theme="ouro"] {
+      --accent: #f5c814;
+      --accent-soft: rgba(245, 200, 20, 0.13);
+      --accent-ink: #171202;
+      --surface: #0e0e0a;
+      --surface-2: #16150f;
+    }
+    html[data-theme="claro"] {
+      --bg: #f4f6f5;
+      --surface: #ffffff;
+      --surface-2: #eef2ef;
+      --line: rgba(15, 23, 20, 0.10);
+      --line-strong: rgba(15, 23, 20, 0.20);
+      --ink: #111815;
+      --ink-2: #4b5851;
+      --ink-3: #728078;
+      --accent: #009c3b;
+      --accent-soft: rgba(0, 156, 59, 0.10);
+      --accent-ink: #ffffff;
+      --err: #c92a2a;
+      --warn: #b45309;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .flag-hairline {
+      height: 2px;
+      width: 100%;
+      background: linear-gradient(90deg, #009c3b 0%, #f5c814 50%, #1e5ce6 100%);
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--line-strong);
+      background: linear-gradient(135deg, rgba(0,194,71,0.18), rgba(245,200,20,0.12));
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 0.92rem;
+    }
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin: 0;
+      line-height: 1.1;
+    }
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--ink-2);
+      margin-top: 2px;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      font-size: 0.8rem;
+      color: var(--ink-2);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ink-3);
+    }
+    .dot.ok { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+    .dot.err { background: var(--err); }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 18px 56px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      background: var(--surface);
+      color: var(--ink-2);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-family: var(--font-ui);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--ink); border-color: var(--line-strong); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .card h2, .card h3 {
+      margin: 0 0 10px;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      letter-spacing: 0.02em;
+    }
+    .card-head h2, .card-head h3 { margin: 0; }
+
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    input[type="text"], input[type="password"], select, textarea {
+      background: var(--surface-2);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: var(--font-ui);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    .grow { flex: 1 1 280px; }
+
+    button.primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    button.primary:hover { filter: brightness(1.06); }
+    button.secondary, a.secondary {
+      background: var(--surface-2);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.83rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    button.secondary:hover, a.secondary:hover { border-color: var(--accent); }
+    button.danger {
+      background: rgba(229, 72, 77, 0.12);
+      color: var(--err);
+      border: 1px solid rgba(229, 72, 77, 0.35);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .chip {
+      background: var(--surface-2);
+      color: var(--ink-2);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .chip:hover { color: var(--accent); border-color: var(--accent); }
+    .chip.history { border-style: dashed; }
+
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--ink-2);
+    }
+    .badge.ok { border-color: rgba(0, 194, 71, 0.45); color: var(--accent); background: var(--accent-soft); }
+    .badge.warn { border-color: rgba(245, 200, 20, 0.45); color: var(--gold); }
+    .badge.err { border-color: rgba(229, 72, 77, 0.45); color: var(--err); }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 10px;
+    }
+    .kv {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .kv .k {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-3);
+      font-weight: 600;
+    }
+    .kv .v {
+      margin-top: 3px;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 12px;
+    }
+    .kpi .num {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .kpi .lbl { font-size: 0.78rem; color: var(--ink-2); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      margin-top: 8px;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    th { color: var(--ink-2); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    code, pre { font-family: var(--font-mono); font-size: 0.82rem; }
+    pre {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      overflow-x: auto;
+      margin: 8px 0 0;
+    }
+    html[data-theme="claro"] pre { background: #eef2ef; }
+
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.8rem; color: var(--ink-2); margin-bottom: 4px; font-weight: 500; }
+    .field input, .field textarea, .field select { width: 100%; }
+
+    .notice {
+      background: var(--accent-soft);
+      border: 1px solid rgba(0, 194, 71, 0.32);
+      border-radius: 8px;
+      padding: 10px 13px;
+      font-size: 0.86rem;
+      margin-bottom: 14px;
+    }
+    .notice.err {
+      background: rgba(229, 72, 77, 0.10);
+      border-color: rgba(229, 72, 77, 0.38);
+    }
+    .muted { color: var(--ink-2); font-size: 0.85rem; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    details summary { cursor: pointer; color: var(--ink-2); font-size: 0.84rem; margin-top: 12px; }
+    .section-title { margin: 16px 0 8px; font-size: 0.92rem; color: var(--ink-2); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="flag-hairline"></div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">BR</div>
+        <div>
+          <h1 class="brand-title">CONSULTA BR</h1>
+          <div class="brand-sub">Central de Dados Públicos, BIN (Metadados) &amp; Estudos de TI</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="status-pill">
+          <span class="dot" id="health-dot"></span>
+          <span id="health-text">Conectando...</span>
+        </div>
+        <select id="theme-select" aria-label="Tema visual" style="padding:5px 10px; font-size:0.82rem;">
+          <option value="verde-br">Verde BR</option>
+          <option value="ouro">Ouro</option>
+          <option value="claro">Claro</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <nav class="tabs" aria-label="Navegação principal">
+      <button class="tab-btn active" data-tab="busca">Buscar</button>
+      <button class="tab-btn" data-tab="bin">BIN &amp; Estudo</button>
+      <button class="tab-btn" data-tab="mercado">Mercado &amp; Fontes</button>
+      <button class="tab-btn" data-tab="base">Base &amp; API</button>
+    </nav>
+
+    <!-- ABA 1: BUSCAR -->
+    <section id="tab-busca" class="tab-pane active">
+      <div class="card">
+        <div class="card-head">
+          <h2>Busca Universal</h2>
+          <span class="muted">Atalho: pressione <code>/</code> para digitar · <code>Esc</code> para limpar</span>
+        </div>
+        <form id="search-form" class="search-row">
+          <input type="text" id="q-input" class="grow" placeholder="CEP, CNPJ, BIN (6d), banco, domínio, IP, câmbio, selic, FIPE, NCM, UF ou termo..." autocomplete="off" />
+          <select id="tipo-select" aria-label="Tipo de consulta">
+            <option value="auto">Auto</option>
+            <option value="cep">CEP</option>
+            <option value="cnpj">CNPJ</option>
+            <option value="bin">BIN (6-8d)</option>
+            <option value="banco">Banco</option>
+            <option value="dominio">Domínio / DNS / SSL</option>
+            <option value="ip">IP</option>
+            <option value="cambio">Câmbio</option>
+            <option value="taxas">Taxas</option>
+            <option value="fipe">FIPE</option>
+            <option value="ncm">NCM</option>
+            <option value="ddd">DDD</option>
+            <option value="uf">UF / IBGE</option>
+            <option value="feriados">Feriados</option>
+            <option value="wiki">Wikipedia</option>
+            <option value="local">Base Local</option>
+            <option value="geral">Tudo</option>
+          </select>
+          <button type="submit" class="primary">Consultar</button>
+        </form>
+
+        <div class="chips" id="example-chips">
+          <button type="button" class="chip" data-q="01001-000">CEP 01001-000</button>
+          <button type="button" class="chip" data-q="00.000.000/0001-91">CNPJ BB</button>
+          <button type="button" class="chip" data-q="516292">BIN 516292</button>
+          <button type="button" class="chip" data-q="237">Banco 237</button>
+          <button type="button" class="chip" data-q="bb.com.br">DNS/SSL bb.com.br</button>
+          <button type="button" class="chip" data-q="8.8.8.8">IP 8.8.8.8</button>
+          <button type="button" class="chip" data-q="cambio">Câmbio</button>
+          <button type="button" class="chip" data-q="selic">Taxas</button>
+          <button type="button" class="chip" data-q="001004-9">FIPE 001004-9</button>
+          <button type="button" class="chip" data-q="computador" data-tipo="ncm">NCM computador</button>
+          <button type="button" class="chip" data-q="SP">UF SP</button>
+          <button type="button" class="chip" data-q="LGPD">Geral LGPD</button>
+        </div>
+
+        <div id="history-chips" class="chips" style="display:none;"></div>
+      </div>
+
+      <div id="search-result-area" class="card" style="display:none;"></div>
+    </section>
+
+    <!-- ABA 2: BIN & ESTUDO -->
+    <section id="tab-bin" class="tab-pane">
+      <div class="notice">
+        Consulta apenas <strong>metadados públicos de BIN</strong> (catálogo BR + base global pública) e cálculo matemático <strong>Luhn</strong> em número de teste. Pedidos com <code>live</code>, <code>fail</code>, <code>cvv</code> ou <code>gateway</code> são bloqueados.
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Consultar BIN &amp; Fluxo de Consistência</h3>
+          <form id="bin-flow-form">
+            <div class="field">
+              <label for="bin-input">BIN (6 a 8 dígitos)</label>
+              <input type="text" id="bin-input" placeholder="Ex: 516292, 553636, 431144" />
+            </div>
+            <div class="field">
+              <label for="claimed-bank">Banco esperado (opcional)</label>
+              <input type="text" id="claimed-bank" placeholder="Ex: Nubank, Itau, Bradesco" />
+            </div>
+            <div class="grid-2" style="gap:10px;">
+              <div class="field">
+                <label for="claimed-scheme">Bandeira (opcional)</label>
+                <input type="text" id="claimed-scheme" placeholder="Ex: Mastercard, Visa, Elo" />
+              </div>
+              <div class="field">
+                <label for="claimed-level">Nível (opcional)</label>
+                <input type="text" id="claimed-level" placeholder="Ex: Gold, Black, Classic" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="test-pan">Número de teste Luhn (opcional, 13–19 dígitos)</label>
+              <input type="text" id="test-pan" placeholder="Ex: 4111111111111111" />
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="submit" class="primary">Verificar BIN / Fluxo</button>
+              <button type="button" class="secondary" id="bin-lookup-only-btn">Só consultar BIN global</button>
+              <button type="button" class="secondary" id="bin-demo-btn">Exemplo Nubank</button>
+            </div>
+          </form>
+          <div id="bin-flow-output" style="margin-top:14px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Catálogo BR de Estudo</h3>
+            <button type="button" class="secondary" id="bin-refresh-btn">Atualizar</button>
+          </div>
+          <input type="text" id="bin-filter-input" style="width:100%; margin-bottom:10px;" placeholder="Filtrar por banco, bandeira, nível ou BIN..." />
+          <div id="bin-catalog-table" style="max-height:480px; overflow:auto;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 3: MERCADO & FONTES -->
+    <section id="tab-mercado" class="tab-pane">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h3>Câmbio em Tempo Real</h3>
+            <button type="button" class="secondary" id="mercado-refresh-btn">Atualizar</button>
+          </div>
+          <div id="cambio-cards" class="kv-grid"><p class="muted">Carregando...</p></div>
+          <h3 style="margin-top:16px;">Taxas Oficiais (BCB)</h3>
+          <div id="taxas-cards" class="kv-grid"><p class="muted">Carregando...</p></div>
+        </div>
+
+        <div class="card">
+          <h3>Explorador Rápido (NCM &amp; Tabela FIPE)</h3>
+          <form id="ncm-form" class="search-row" style="margin-bottom:12px;">
+            <input type="text" id="ncm-input" class="grow" placeholder="Buscar NCM (ex: computador, celular, 84713019)" />
+            <button type="submit" class="secondary">Buscar NCM</button>
+          </form>
+          <form id="fipe-form" class="search-row" style="margin-bottom:12px;">
+            <select id="fipe-tipo" aria-label="Tipo FIPE">
+              <option value="carros">Carros</option>
+              <option value="motos">Motos</option>
+              <option value="caminhoes">Caminhões</option>
+            </select>
+            <input type="text" id="fipe-codigo" class="grow" placeholder="Código FIPE opcional (ex: 001004-9)" />
+            <button type="submit" class="secondary">Consultar FIPE</button>
+          </form>
+          <div id="mercado-extra-out" style="max-height:310px; overflow:auto;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Saúde das Fontes Externas</h3>
+          <button type="button" class="secondary" id="fontes-refresh-btn">Testar agora</button>
+        </div>
+        <div id="fontes-table"><p class="muted">Clique em "Testar agora" ou aguarde...</p></div>
+      </div>
+    </section>
+
+    <!-- ABA 4: BASE & API -->
+    <section id="tab-base" class="tab-pane">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Adicionar Registro Local</h3>
+          <form id="local-create-form">
+            <div class="field">
+              <label for="rec-titulo">Título *</label>
+              <input type="text" id="rec-titulo" placeholder="Ex: Diferença entre TLS 1.2 e TLS 1.3" required />
+            </div>
+            <div class="field">
+              <label for="rec-categoria">Categoria</label>
+              <input type="text" id="rec-categoria" value="Geral" />
+            </div>
+            <div class="field">
+              <label for="rec-tags">Tags (separadas por vírgula)</label>
+              <input type="text" id="rec-tags" placeholder="Ex: redes, seguranca, tls" />
+            </div>
+            <div class="field">
+              <label for="rec-conteudo">Conteúdo *</label>
+              <textarea id="rec-conteudo" rows="3" required></textarea>
+            </div>
+            <button type="submit" class="primary">Salvar Registro</button>
+          </form>
+          <div id="local-create-msg" class="muted" style="margin-top:8px;"></div>
+        </div>
+
+        <div class="card">
+          <h3>Registros Salvos (<code>data/registros.json</code>)</h3>
+          <div class="search-row" style="margin-bottom:10px;">
+            <input type="text" id="local-filter-input" class="grow" placeholder="Filtrar registros..." />
+            <button type="button" class="secondary" id="local-refresh-btn">Filtrar</button>
+          </div>
+          <div id="local-list" style="max-height:360px; overflow:auto;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Métricas &amp; OpenAPI</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="secondary" id="stats-refresh-btn">Atualizar métricas</button>
+            <a class="secondary" href="/api/docs" target="_blank">OpenAPI JSON (/api/docs)</a>
+          </div>
+        </div>
+        <div id="stats-kpis" class="kpi-grid"></div>
+        <div class="search-row" style="margin-bottom:12px;">
+          <input type="password" id="api-key-input" class="grow" placeholder="Opcional: X-API-Key (se configurada no servidor)" />
+          <button type="button" class="secondary" id="save-api-key-btn">Aplicar chave</button>
+        </div>
+        <div id="stats-recent"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const esc = (v) =>
+      String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+    const fmtMoney = (v) =>
+      v === null || v === undefined || v === ""
+        ? "-"
+        : Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+    let activeApiKey = sessionStorage.getItem("api_consulta_key") || "";
+    let lastSearchResponse = null;
+
+    // Tema salvo
+    const savedTheme = localStorage.getItem("consulta_theme") || "verde-br";
+    document.documentElement.setAttribute("data-theme", savedTheme);
+    const themeSel = document.getElementById("theme-select");
+    themeSel.value = savedTheme;
+    themeSel.addEventListener("change", () => {
+      document.documentElement.setAttribute("data-theme", themeSel.value);
+      localStorage.setItem("consulta_theme", themeSel.value);
+    });
+
+    async function apiFetch(path, options = {}) {
+      const headers = { ...(options.headers || {}) };
+      if (activeApiKey) headers["X-API-Key"] = activeApiKey;
+      const res = await fetch(path, { ...options, headers });
+      const data = await res.json().catch(() => ({ ok: false, erro: "Resposta invalida." }));
+      return { status: res.status, data };
+    }
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        const target = document.getElementById("tab-" + btn.dataset.tab);
+        if (target) target.classList.add("active");
+        if (btn.dataset.tab === "bin") loadBinCatalog();
+        if (btn.dataset.tab === "mercado") { loadMercado(); loadFontes(); }
+        if (btn.dataset.tab === "base") { loadLocalRecords(); loadStats(); }
+      });
+    });
+
+    // Atalhos teclado (/ e Esc)
+    document.addEventListener("keydown", (e) => {
+      const tag = document.activeElement?.tagName;
+      if (e.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA") {
+        e.preventDefault();
+        document.querySelector('[data-tab="busca"]').click();
+        document.getElementById("q-input").focus();
+      } else if (e.key === "Escape" && document.activeElement === document.getElementById("q-input")) {
+        document.getElementById("q-input").value = "";
+      }
+    });
+
+    // Historico local
+    function getHistory() {
+      try {
+        return JSON.parse(localStorage.getItem("consulta_history") || "[]");
+      } catch { return []; }
+    }
+    function pushHistory(q) {
+      const list = [q, ...getHistory().filter((x) => x !== q)].slice(0, 6);
+      localStorage.setItem("consulta_history", JSON.stringify(list));
+      renderHistory();
+    }
+    function renderHistory() {
+      const box = document.getElementById("history-chips");
+      const list = getHistory();
+      if (!list.length) { box.style.display = "none"; return; }
+      box.style.display = "flex";
+      box.innerHTML = `<span class="muted" style="font-size:0.76rem;align-self:center;">Recentes:</span>` +
+        list.map((q) => `<button type="button" class="chip history" data-q="${esc(q)}">${esc(q)}</button>`).join("");
+    }
+    document.getElementById("history-chips").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      document.getElementById("q-input").value = chip.dataset.q;
+      document.getElementById("tipo-select").value = "auto";
+      runSearch(chip.dataset.q, "auto");
+    });
+
+    async function checkHealth() {
+      const dot = document.getElementById("health-dot");
+      const text = document.getElementById("health-text");
+      try {
+        const { status, data } = await apiFetch("/health");
+        if (status === 200 && data.ok) {
+          dot.className = "dot ok";
+          text.textContent = `Online · v${data.versao || "2.0.0"}`;
+        } else {
+          dot.className = "dot err";
+          text.textContent = "Instável";
+        }
+      } catch {
+        dot.className = "dot err";
+        text.textContent = "Offline";
+      }
+    }
+
+    function renderKv(pairs) {
+      return `<div class="kv-grid">${pairs
+        .filter(([, v]) => v !== undefined && v !== null && v !== "")
+        .map(([k, v]) => `<div class="kv"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`)
+        .join("")}</div>`;
+    }
+
+    function renderStructured(tipo, r) {
+      if (!r) return "";
+      if (tipo === "cep") {
+        const mapHtml = r.mapa_url
+          ? `<p style="margin-top:10px;"><a href="${esc(r.mapa_url)}" target="_blank">Abrir coordenadas no Google Maps</a></p>`
+          : "";
+        return renderKv([
+          ["CEP", r.cep],
+          ["Logradouro", r.logradouro],
+          ["Bairro", r.bairro],
+          ["Cidade / UF", `${r.cidade} - ${r.uf}`],
+          ["IBGE", r.ibge],
+          ["DDD", r.ddd],
+          ["Fonte", r.fonte],
+        ]) + mapHtml;
+      }
+      if (tipo === "cnpj") {
+        const end = r.endereco || {};
+        let html = renderKv([
+          ["CNPJ", r.cnpj],
+          ["Razão Social", r.razao_social],
+          ["Nome Fantasia", r.nome_fantasia || "-"],
+          ["Situação", `${r.situacao} (${r.data_situacao || "-"})`],
+          ["Abertura", r.data_inicio],
+          ["Capital Social", fmtMoney(r.capital_social)],
+          ["Porte", r.porte],
+          ["Natureza Jurídica", r.natureza_juridica],
+          ["Simples / MEI", `Simples: ${r.opcao_simples ? "Sim" : "Não"} · MEI: ${r.opcao_mei ? "Sim" : "Não"}`],
+          ["CNAE Principal", `${r.cnae_principal?.codigo || ""} - ${r.cnae_principal?.descricao || ""}`],
+          ["Endereço", `${end.logradouro || ""}, ${end.numero || ""} - ${end.bairro || ""} · ${end.municipio || ""}/${end.uf || ""}`],
+          ["Contato", [...(r.telefones || []), r.email].filter(Boolean).join(" · ") || "-"],
+          ["Fonte", r.fonte],
+        ]);
+        if ((r.qsa || []).length) {
+          html += `<div class="section-title">Quadro Societário (${r.qsa.length})</div>
+          <table><thead><tr><th>Nome</th><th>Qualificação</th><th>Entrada</th></tr></thead><tbody>${r.qsa
+            .slice(0, 20)
+            .map((s) => `<tr><td>${esc(s.nome)}</td><td>${esc(s.qualificacao)}</td><td>${esc(s.data_entrada || "-")}</td></tr>`)
+            .join("")}</tbody></table>`;
+        }
+        if ((r.cnaes_secundarios || []).length) {
+          html += `<details><summary>Ver CNAEs secundários (${r.cnaes_secundarios.length})</summary><table><tbody>${r.cnaes_secundarios
+            .slice(0, 20)
+            .map((c) => `<tr><td><code>${esc(c.codigo)}</code></td><td>${esc(c.descricao)}</td></tr>`)
+            .join("")}</tbody></table></details>`;
+        }
+        return html;
+      }
+      if (tipo === "bin") {
+        return renderKv([
+          ["BIN", r.bin],
+          ["Banco", r.banco_completo ? `${r.banco} (${r.banco_completo})` : r.banco],
+          ["Bandeira", r.bandeira],
+          ["Tipo", r.tipo],
+          ["Nível", r.nivel],
+          ["País", r.pais_nome ? `${r.pais_nome} (${r.pais})` : r.pais],
+          ["Pré-pago", r.pre_pago === null ? "-" : r.pre_pago ? "Sim" : "Não"],
+          ["Origem", r.origem],
+        ]) + (r.escopo ? `<p class="muted" style="margin-top:10px;">${esc(r.escopo)}</p>` : "");
+      }
+      if (tipo === "banco") {
+        if (Array.isArray(r.bancos)) {
+          return `<table><thead><tr><th>Código</th><th>Nome</th><th>Nome completo</th><th>ISPB</th></tr></thead><tbody>${r.bancos
+            .map((b) => `<tr><td><code>${esc(b.codigo)}</code></td><td>${esc(b.nome)}</td><td>${esc(b.nome_completo)}</td><td><code>${esc(b.ispb)}</code></td></tr>`)
+            .join("")}</tbody></table>`;
+        }
+        return renderKv([
+          ["Código COMPE", r.codigo],
+          ["Nome", r.nome],
+          ["Nome Completo", r.nome_completo],
+          ["ISPB", r.ispb],
+          ["Fonte", r.fonte],
+        ]);
+      }
+      if (tipo === "dominio") {
+        const reg = r.registros || {};
+        let html = renderKv([
+          ["Domínio", r.dominio],
+          ["IPv4 (A)", (reg.a || []).join(", ") || "-"],
+          ["IPv6 (AAAA)", (reg.aaaa || []).join(", ") || "-"],
+          ["CNAME", (reg.cname || []).join(", ") || "-"],
+          ["NS", (reg.ns || []).join(", ") || "-"],
+          ["MX", (reg.mx || []).map((m) => `${m.exchange} (prio ${m.priority})`).join(", ") || "-"],
+        ]);
+        if (r.tls || r.http) {
+          html += `<div class="section-title">Certificado SSL/TLS &amp; HTTP</div>` + renderKv([
+            ["Emissor TLS", r.tls?.emissor],
+            ["Titular CN", r.tls?.titular_cn],
+            ["Protocolo", r.tls?.protocolo_tls],
+            ["Validade SSL", r.tls?.dias_restantes !== null && r.tls?.dias_restantes !== undefined ? `${r.tls.dias_restantes} dias restantes (${r.tls.valido_ate})` : null],
+            ["HTTP Status", r.http?.http_status],
+            ["Servidor / HSTS", r.http ? `${r.http.servidor || "-"} · HSTS: ${r.http.hsts ? "Sim" : "Não"}` : null],
+          ]);
+        }
+        if (r.registro_br) {
+          html += `<div class="section-title">Registro.br</div>` + renderKv([
+            ["Status", r.registro_br.status],
+            ["Expira em", r.registro_br.expira_em],
+            ["Hosts DNS", (r.registro_br.servidores_dns || []).join(", ")],
+          ]);
+        }
+        if (r.rdap) {
+          html += `<div class="section-title">RDAP</div>` + renderKv([
+            ["Registrador", r.rdap.registrador],
+            ["Status", (r.rdap.status || []).join(", ")],
+          ]);
+        }
+        return html;
+      }
+      if (tipo === "ip") {
+        return renderKv([
+          ["IP", r.ip],
+          ["Versão", `IPv${r.versao}`],
+          ["Escopo", r.escopo],
+          ["País", r.pais ? `${r.pais} (${r.codigo_pais})` : "-"],
+          ["Cidade / Região", [r.cidade, r.regiao].filter(Boolean).join(" / ") || "-"],
+          ["Fuso", r.fuso],
+          ["ASN / Org", [r.asn, r.organizacao].filter(Boolean).join(" · ") || "-"],
+          ["Provedor", r.provedor],
+          ["PTR Reverso", (r.ptr_reverso || []).join(", ") || "-"],
+          ["Nota", r.nota],
+        ]);
+      }
+      if (tipo === "cambio") {
+        return renderKv((r.moedas || []).map((m) => [
+          `${m.par} (${m.variacao_pct >= 0 ? "+" : ""}${m.variacao_pct}%)`,
+          `Compra: ${fmtMoney(m.compra)} · Venda: ${fmtMoney(m.venda)}`,
+        ]));
+      }
+      if (tipo === "taxas") {
+        return renderKv((r.taxas || []).map((t) => [t.nome, `${t.valor}% a.a.`]));
+      }
+      if (tipo === "ncm") {
+        return `<table><thead><tr><th>Código</th><th>Descrição</th><th>Ato</th></tr></thead><tbody>${(r.itens || [])
+          .map((i) => `<tr><td><code>${esc(i.codigo)}</code></td><td>${esc(i.descricao)}</td><td>${esc(i.ato_legal || "-")}</td></tr>`)
+          .join("")}</tbody></table>`;
+      }
+      if (tipo === "fipe") {
+        return `<table><thead><tr><th>Marca / Modelo</th><th>Ano</th><th>Valor</th><th>Mês Ref.</th></tr></thead><tbody>${(r.resultados || [])
+          .map((f) => `<tr><td>${esc(f.marca)} ${esc(f.modelo)}</td><td>${esc(f.anoModelo)} (${esc(f.combustivel)})</td><td><strong>${esc(f.valor)}</strong></td><td>${esc(f.mesReferencia)}</td></tr>`)
+          .join("")}</tbody></table>`;
+      }
+      if (tipo === "ddd") {
+        return renderKv([["DDD", r.ddd], ["UF", r.uf], ["Cidades", r.total_cidades]]) +
+          `<p class="muted" style="margin-top:10px;">${(r.cidades || []).slice(0, 40).map(esc).join(", ")}${(r.cidades || []).length > 40 ? "..." : ""}</p>`;
+      }
+      if (tipo === "feriados") {
+        return `<table><thead><tr><th>Data</th><th>Nome</th><th>Tipo</th></tr></thead><tbody>${(r.feriados || [])
+          .map((f) => `<tr><td><code>${esc(f.date)}</code></td><td>${esc(f.name)}</td><td>${esc(f.type)}</td></tr>`)
+          .join("")}</tbody></table>`;
+      }
+      if (tipo === "uf") {
+        return renderKv([["Sigla", r.sigla], ["Nome", r.nome], ["Região", r.regiao], ["Municípios", r.total_municipios]]) +
+          `<p class="muted" style="margin-top:10px;"><strong>Amostra:</strong> ${(r.amostra_municipios || []).map(esc).join(", ")}</p>`;
+      }
+      if (tipo === "wiki") {
+        let html = "";
+        if (r.destaque) {
+          html += `<div class="kv" style="margin-bottom:10px;"><div class="k">${esc(r.destaque.descricao || "Wikipedia PT")}</div><div class="v">${esc(r.destaque.titulo)}</div><p style="margin:6px 0 4px;">${esc(r.destaque.extrato)}</p><a href="${esc(r.destaque.url)}" target="_blank">Abrir artigo</a></div>`;
+        }
+        if ((r.resultados || []).length) {
+          html += `<table><thead><tr><th>Artigo</th><th>Trecho</th></tr></thead><tbody>${r.resultados
+            .map((h) => `<tr><td><a href="${esc(h.url)}" target="_blank">${esc(h.titulo)}</a></td><td>${esc(h.resumo_busca)}</td></tr>`)
+            .join("")}</tbody></table>`;
+        }
+        return html || `<p class="muted">Nenhum artigo encontrado.</p>`;
+      }
+      if (tipo === "local") {
+        const list = r.registros || [];
+        if (!list.length) return `<p class="muted">Nenhum registro encontrado na base local.</p>`;
+        return list.map((rec) => `<div class="kv" style="margin-bottom:8px;"><div class="k">${esc(rec.categoria)} · ${(rec.tags || []).map(esc).join(", ")}</div><div class="v">${esc(rec.titulo)}</div><p style="margin:6px 0 0;">${esc(rec.conteudo)}</p></div>`).join("");
+      }
+      if (tipo === "geral") {
+        let html = `<div class="badges" style="margin-bottom:12px;">
+          <span class="badge ok">Local: ${r.resumo?.local_encontrados || 0}</span>
+          <span class="badge">Bancos: ${r.resumo?.bancos_encontrados || 0}</span>
+          <span class="badge">BINs: ${r.resumo?.bins_encontrados || 0}</span>
+          <span class="badge">NCM: ${r.resumo?.ncm_encontrados || 0}</span>
+          <span class="badge">Wikipedia: ${r.resumo?.wikipedia_encontrados || 0}</span>
+        </div>`;
+        if ((r.local || []).length) html += `<div class="section-title">Base Local</div>` + renderStructured("local", { registros: r.local });
+        if ((r.bancos || []).length) html += `<div class="section-title">Bancos</div>` + renderStructured("banco", { bancos: r.bancos });
+        if ((r.bins || []).length) {
+          html += `<div class="section-title">BINs no catálogo</div><table><thead><tr><th>BIN</th><th>Banco</th><th>Bandeira</th><th>Nível</th></tr></thead><tbody>${r.bins
+            .map((b) => `<tr><td><code>${esc(b.bin)}</code></td><td>${esc(b.banco)}</td><td>${esc(b.bandeira)}</td><td>${esc(b.nivel)}</td></tr>`)
+            .join("")}</tbody></table>`;
+        }
+        if ((r.ncm || []).length) html += `<div class="section-title">NCM</div>` + renderStructured("ncm", { itens: r.ncm });
+        if (r.wikipedia) html += `<div class="section-title">Wikipedia PT</div>` + renderStructured("wiki", r.wikipedia);
+        return html;
+      }
+      return "";
+    }
+
+    function toCsvRows(obj) {
+      if (Array.isArray(obj)) return obj;
+      if (obj && typeof obj === "object") {
+        for (const k of ["bancos", "itens", "resultados", "feriados", "taxas", "moedas", "registros", "qsa"]) {
+          if (Array.isArray(obj[k])) return obj[k];
+        }
+        return [obj];
+      }
+      return [];
+    }
+
+    function downloadCsv(filename, dataObj) {
+      const rows = toCsvRows(dataObj);
+      if (!rows.length) return;
+      const keys = [...new Set(rows.flatMap((r) => Object.keys(r || {})))];
+      const cell = (val) => {
+        const s = typeof val === "object" && val !== null ? JSON.stringify(val) : String(val ?? "");
+        return `"${s.replace(/"/g, '""')}"`;
+      };
+      const csv = [keys.join(","), ...rows.map((r) => keys.map((k) => cell(r[k])).join(","))].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    async function runSearch(q, tipo) {
+      const area = document.getElementById("search-result-area");
+      area.style.display = "block";
+      area.innerHTML = `<p class="muted">Consultando fontes...</p>`;
+
+      const params = new URLSearchParams({ q, tipo });
+      const { status, data } = await apiFetch(`/api/buscar?${params.toString()}`);
+      lastSearchResponse = data;
+      if (data.ok) pushHistory(q);
+
+      const psCmd = `Invoke-RestMethod "${location.origin}/api/buscar?${params.toString()}"`;
+      const meta = `
+        <div class="card-head">
+          <div class="badges">
+            <span class="badge ${data.ok ? "ok" : "err"}">HTTP ${status}</span>
+            <span class="badge">Tipo: ${esc(data.tipo || tipo)}</span>
+            <span class="badge">${esc(data.tempo_ms ?? "-")} ms</span>
+            <span class="badge ${data.cache === "HIT" ? "ok" : ""}">Cache: ${esc(data.cache || "NONE")}</span>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="secondary" id="copy-json-btn">Copiar JSON</button>
+            <button type="button" class="secondary" id="dl-csv-btn">Baixar CSV</button>
+            <button type="button" class="secondary" id="copy-ps-btn">PowerShell</button>
+          </div>
+        </div>
+      `;
+
+      const body = data.ok
+        ? renderStructured(data.tipo, data.resultado)
+        : `<div class="notice err">${esc(data.erro || "Erro")}${data.dica ? `<br><small>${esc(data.dica)}</small>` : ""}</div>`;
+
+      area.innerHTML = meta + body + `<details><summary>Ver JSON bruto</summary><pre>${esc(JSON.stringify(data, null, 2))}</pre></details>`;
+
+      document.getElementById("copy-json-btn")?.addEventListener("click", async (ev) => {
+        await navigator.clipboard.writeText(JSON.stringify(data, null, 2)).catch(() => {});
+        ev.target.textContent = "Copiado!";
+        setTimeout(() => (ev.target.textContent = "Copiar JSON"), 1400);
+      });
+      document.getElementById("dl-csv-btn")?.addEventListener("click", () => {
+        downloadCsv(`consulta-${data.tipo || "dados"}.csv`, data.resultado || data);
+      });
+      document.getElementById("copy-ps-btn")?.addEventListener("click", async (ev) => {
+        await navigator.clipboard.writeText(psCmd).catch(() => {});
+        ev.target.textContent = "Copiado!";
+        setTimeout(() => (ev.target.textContent = "PowerShell"), 1400);
+      });
+    }
+
+    document.getElementById("search-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = document.getElementById("q-input").value.trim();
+      const tipo = document.getElementById("tipo-select").value;
+      if (q) runSearch(q, tipo);
+    });
+
+    document.getElementById("example-chips").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      const q = chip.dataset.q;
+      const tipo = chip.dataset.tipo || "auto";
+      document.getElementById("q-input").value = q;
+      document.getElementById("tipo-select").value = tipo;
+      runSearch(q, tipo);
+    });
+
+    // ABA 2: BIN
+    async function loadBinCatalog() {
+      const q = document.getElementById("bin-filter-input").value.trim();
+      const box = document.getElementById("bin-catalog-table");
+      const { data } = await apiFetch(`/api/bins?q=${encodeURIComponent(q)}`);
+      if (!data.ok) { box.innerHTML = `<p class="muted">${esc(data.erro)}</p>`; return; }
+      const list = data.resultado?.bins || [];
+      box.innerHTML = `<table><thead><tr><th>BIN</th><th>Banco</th><th>Bandeira</th><th>Tipo</th><th>Nível</th></tr></thead><tbody>${list
+        .map((b) => `<tr style="cursor:pointer;" onclick="document.getElementById('bin-input').value='${esc(b.bin)}'">
+          <td><code>${esc(b.bin)}</code></td><td>${esc(b.banco)}</td><td>${esc(b.bandeira)}</td><td>${esc(b.tipo)}</td><td>${esc(b.nivel)}</td>
+        </tr>`).join("")}</tbody></table>`;
+    }
+
+    document.getElementById("bin-filter-input").addEventListener("input", loadBinCatalog);
+    document.getElementById("bin-refresh-btn").addEventListener("click", loadBinCatalog);
+    document.getElementById("bin-demo-btn").addEventListener("click", () => {
+      document.getElementById("bin-input").value = "516292";
+      document.getElementById("claimed-bank").value = "Nubank";
+      document.getElementById("claimed-scheme").value = "Mastercard";
+      document.getElementById("claimed-level").value = "Gold";
+      document.getElementById("test-pan").value = "4111111111111111";
+    });
+    document.getElementById("bin-lookup-only-btn").addEventListener("click", async () => {
+      const bin = document.getElementById("bin-input").value.trim();
+      const out = document.getElementById("bin-flow-output");
+      if (!bin) return;
+      const { status, data } = await apiFetch(`/api/bin/${encodeURIComponent(bin)}`);
+      out.innerHTML = data.ok
+        ? renderStructured("bin", data.resultado)
+        : `<div class="notice err">HTTP ${status}: ${esc(data.erro)}</div>`;
+    });
+    document.getElementById("bin-flow-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const out = document.getElementById("bin-flow-output");
+      const payload = {
+        bin: document.getElementById("bin-input").value.trim(),
+        claimed_bank: document.getElementById("claimed-bank").value.trim() || undefined,
+        claimed_scheme: document.getElementById("claimed-scheme").value.trim() || undefined,
+        claimed_level: document.getElementById("claimed-level").value.trim() || undefined,
+        test_pan: document.getElementById("test-pan").value.trim() || undefined,
+      };
+      const { status, data } = await apiFetch("/api/security/flow", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!data.ok) {
+        out.innerHTML = `<div class="notice err">HTTP ${status}: ${esc(data.erro)} ${esc(data.detalhe || "")}</div>`;
+        return;
+      }
+      const r = data.resultado;
+      let html = renderStructured("bin", r.metadados_bin);
+      if (r.consistencia?.verificado) {
+        html += `<div class="section-title">Consistência (${r.consistencia.tudo_bate ? "Tudo bate" : "Divergência"})</div>
+        <table><thead><tr><th>Campo</th><th>Informado</th><th>Catálogo</th><th>Bate?</th></tr></thead><tbody>${r.consistencia.comparacoes
+          .map((c) => `<tr><td>${esc(c.campo)}</td><td>${esc(c.informado)}</td><td>${esc(c.catalogo)}</td><td>${c.bate ? "✓ Sim" : "✕ Não"}</td></tr>`)
+          .join("")}</tbody></table>`;
+      }
+      if (r.luhn_teste) {
+        html += `<div class="section-title">Luhn (Teste)</div>` + renderKv([
+          ["Válido (mod 10)", r.luhn_teste.valid ? "Sim" : "Não"],
+          ["Dígito inform.", r.luhn_teste.check_digit],
+          ["Dígito esperado", r.luhn_teste.expected_check_digit],
+        ]);
+      }
+      out.innerHTML = html;
+    });
+
+    // ABA 3: Mercado & Fontes
+    async function loadMercado() {
+      const [cRes, tRes] = await Promise.all([apiFetch("/api/cambio"), apiFetch("/api/taxas")]);
+      const cBox = document.getElementById("cambio-cards");
+      const tBox = document.getElementById("taxas-cards");
+      if (cRes.data.ok) {
+        cBox.innerHTML = (cRes.data.resultado.moedas || []).map((m) => `
+          <div class="kv">
+            <div class="k">${esc(m.par)} · ${m.variacao_pct >= 0 ? "+" : ""}${esc(m.variacao_pct)}%</div>
+            <div class="v">${esc(fmtMoney(m.compra))}</div>
+          </div>
+        `).join("");
+      } else {
+        cBox.innerHTML = `<p class="muted">${esc(cRes.data.erro)}</p>`;
+      }
+      if (tRes.data.ok) {
+        tBox.innerHTML = (tRes.data.resultado.taxas || []).map((t) => `
+          <div class="kv"><div class="k">${esc(t.nome)}</div><div class="v">${esc(t.valor)}% a.a.</div></div>
+        `).join("");
+      } else {
+        tBox.innerHTML = `<p class="muted">${esc(tRes.data.erro)}</p>`;
+      }
+    }
+
+    async function loadFontes() {
+      const box = document.getElementById("fontes-table");
+      box.innerHTML = `<p class="muted">Testando provedores externos...</p>`;
+      const { data } = await apiFetch("/api/fontes");
+      if (!data.ok) { box.innerHTML = `<p class="muted">${esc(data.erro)}</p>`; return; }
+      const list = data.resultado?.fontes || [];
+      box.innerHTML = `<table><thead><tr><th>Fonte</th><th>Categoria</th><th>Status</th><th>HTTP</th><th>Latência</th></tr></thead><tbody>${list
+        .map((f) => `<tr>
+          <td>${esc(f.nome)}</td>
+          <td>${esc(f.categoria)}</td>
+          <td><span class="badge ${f.status === "online" ? "ok" : "warn"}">${esc(f.status)}</span></td>
+          <td><code>${esc(f.http)}</code></td>
+          <td>${esc(f.latencia_ms)} ms</td>
+        </tr>`).join("")}</tbody></table>`;
+    }
+
+    document.getElementById("mercado-refresh-btn").addEventListener("click", loadMercado);
+    document.getElementById("fontes-refresh-btn").addEventListener("click", loadFontes);
+    document.getElementById("ncm-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const q = document.getElementById("ncm-input").value.trim();
+      const box = document.getElementById("mercado-extra-out");
+      if (!q) return;
+      const { data } = await apiFetch(`/api/ncm?q=${encodeURIComponent(q)}`);
+      box.innerHTML = data.ok ? renderStructured("ncm", data.resultado) : `<div class="notice err">${esc(data.erro)}</div>`;
+    });
+    document.getElementById("fipe-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const tipo = document.getElementById("fipe-tipo").value;
+      const cod = document.getElementById("fipe-codigo").value.trim();
+      const box = document.getElementById("mercado-extra-out");
+      if (cod) {
+        const { data } = await apiFetch(`/api/fipe/preco/${encodeURIComponent(cod)}`);
+        box.innerHTML = data.ok ? renderStructured("fipe", data.resultado) : `<div class="notice err">${esc(data.erro)}</div>`;
+      } else {
+        const { data } = await apiFetch(`/api/fipe/marcas/${encodeURIComponent(tipo)}`);
+        if (!data.ok) { box.innerHTML = `<div class="notice err">${esc(data.erro)}</div>`; return; }
+        box.innerHTML = `<table><thead><tr><th>Código</th><th>Marca (${esc(tipo)})</th></tr></thead><tbody>${(data.resultado.marcas || [])
+          .slice(0, 40)
+          .map((m) => `<tr><td><code>${esc(m.valor)}</code></td><td>${esc(m.nome)}</td></tr>`).join("")}</tbody></table>`;
+      }
+    });
+
+    // ABA 4: Base & API
+    async function loadLocalRecords() {
+      const q = document.getElementById("local-filter-input").value.trim();
+      const box = document.getElementById("local-list");
+      const { data } = await apiFetch(`/api/registros?q=${encodeURIComponent(q)}`);
+      if (!data.ok) { box.innerHTML = `<p class="muted">${esc(data.erro)}</p>`; return; }
+      const items = data.resultado?.registros || [];
+      if (!items.length) { box.innerHTML = `<p class="muted">Nenhum registro encontrado.</p>`; return; }
+      box.innerHTML = items.map((rec) => `
+        <div class="kv" style="margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+            <div><div class="k">${esc(rec.categoria)} · ${(rec.tags || []).map(esc).join(", ")}</div><div class="v">${esc(rec.titulo)}</div></div>
+            <button type="button" class="danger" data-del-id="${esc(rec.id)}">Excluir</button>
+          </div>
+          <p style="margin:6px 0 0;font-size:0.86rem;">${esc(rec.conteudo)}</p>
+        </div>
+      `).join("");
+    }
+    document.getElementById("local-list").addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-del-id]");
+      if (!btn) return;
+      await apiFetch(`/api/registros/${encodeURIComponent(btn.dataset.delId)}`, { method: "DELETE" });
+      loadLocalRecords();
+    });
+    document.getElementById("local-refresh-btn").addEventListener("click", loadLocalRecords);
+    document.getElementById("local-filter-input").addEventListener("input", loadLocalRecords);
+    document.getElementById("local-create-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById("local-create-msg");
+      const { data } = await apiFetch("/api/registros", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          titulo: document.getElementById("rec-titulo").value,
+          categoria: document.getElementById("rec-categoria").value,
+          tags: document.getElementById("rec-tags").value,
+          conteudo: document.getElementById("rec-conteudo").value,
+        }),
+      });
+      if (data.ok) {
+        msg.textContent = "Registro salvo.";
+        e.target.reset();
+        document.getElementById("rec-categoria").value = "Geral";
+        loadLocalRecords();
+      } else {
+        msg.textContent = data.erro || "Falha ao salvar.";
+      }
+    });
+
+    async function loadStats() {
+      const kpis = document.getElementById("stats-kpis");
+      const recent = document.getElementById("stats-recent");
+      const { data } = await apiFetch("/api/stats");
+      if (!data.ok) { kpis.innerHTML = `<p class="muted">${esc(data.erro)}</p>`; return; }
+      kpis.innerHTML = `
+        <div class="kpi"><div class="num">${esc(data.totalRequests)}</div><div class="lbl">Requisições</div></div>
+        <div class="kpi"><div class="num">${esc(data.cache?.hitRate ?? 0)}%</div><div class="lbl">Hit-Rate Cache</div></div>
+        <div class="kpi"><div class="num">${esc(data.cache?.size ?? 0)}</div><div class="lbl">Itens em Cache</div></div>
+        <div class="kpi"><div class="num">${esc(data.errors)}</div><div class="lbl">Erros (4xx/5xx)</div></div>
+      `;
+      const list = data.recent || [];
+      recent.innerHTML = list.length
+        ? `<table><thead><tr><th>Hora</th><th>Tipo</th><th>Consulta</th><th>Status</th><th>Cache</th><th>Tempo</th></tr></thead><tbody>${list
+            .map((r) => `<tr><td>${esc(r.timestamp.slice(11, 19))}</td><td>${esc(r.tipo)}</td><td><code>${esc(r.query)}</code></td><td>${esc(r.status)}</td><td>${esc(r.cache)}</td><td>${esc(r.durationMs)} ms</td></tr>`)
+            .join("")}</tbody></table>`
+        : `<p class="muted">Nenhuma consulta registrada ainda.</p>`;
+    }
+    document.getElementById("stats-refresh-btn").addEventListener("click", loadStats);
+    document.getElementById("api-key-input").value = activeApiKey;
+    document.getElementById("save-api-key-btn").addEventListener("click", () => {
+      activeApiKey = document.getElementById("api-key-input").value.trim();
+      sessionStorage.setItem("api_consulta_key", activeApiKey);
+      checkHealth();
+    });
+
+    renderHistory();
+    checkHealth();
+  </script>
+</body>
+</html>
