@@ -1,0 +1,335 @@
+{
+  "_meta": {
+    "purpose": "Estudo concurso TI — metadados públicos de BIN (banco/bandeira/país/tipo/nível). Sem validação de cartão vivo, CVV ou gateway.",
+    "updated": "2026-12-17"
+  },
+  "bins": {
+    "516292": {
+      "scheme": "Mastercard",
+      "type": "credit",
+      "brand": "Gold",
+      "bank": "Nubank",
+      "bank_name": "Nu Pagamentos S.A.",
+      "country": "BR",
+      "country_name": "Brasil",
+      "prepaid": false
+    },
+    "550209": {
+      "scheme": "Mastercard",
+      "type": "credit",
+      "brand": "Gold",
+      "bank": "Nubank",
+      "bank_name": "Nu Pagamentos S.A.",
+      "country": "BR",
+      "country_name": "Brasil",
+      "prepaid": false
+    },
+    "506722": {
+      "scheme": "Elo",
+      "type": "debit",
+      "brand": "Standard",
+      "bank": "Nubank",
+      "bank_name": "Nu Pagamentos S.A.",
+      "country": "BR",
+      "country_name": "Brasil",
+      "prepaid": false,
+      "product_hint": "Conta / débito"
+    },
+    "498406": {
+      "scheme": "Visa",
+      "type": "credit",
+      "brand": "Classic",
+      "bank": "Itaú",
+      "bank_name": "Itaú Unibanco S.A.",
+      "country": "BR",
+      "country_name": "Brasil",
+      "prepaid": false,
+      "product_hint": "Itaú Click / linha básica"
+    },
+    "530033": {
+      "scheme": "Mastercard",
+      "type": "credit",
+      "brand": "Standard",
+      "bank": "Itaú",
+      "bank_name": "Itaú Unibanco S.A.",
+      "country": "BR",
+      "country_name": "Brasil",
+      "prepaid": false,
+      "product_hint": "Itaú Click / linha básica"
+    },
+    "553636": {
+      "scheme": "Mastercard",
+      "type": "credit",
+      "brand": "Black",
+      "bank": "Itaú",
+      "bank_name": "Itaú Unibanco S.A.",
+      "country": "BR",
+      "country_name": "Brasil",
+      "prepaid": false,
+      "product_hint": "Itaú Mastercard Black"
+    },
+    "409612": {
+      "scheme": "Visa",
+      "type": "credit",
+      "brand": "Platinum",
+      "bank": "Itaú",
+      "bank_name": "Itaú Unibanco S.A.",
+      "country": "BR",
+      "country_name": "Brasil",
+      "prepaid": false
+    },
+    "509048": {
+      "scheme": "Elo",
+      "type": "credit",
+      "brand": "Standard",
+      "bank": "Bradesco",
+      "bank_name": "Banco Bradesco S.A.",
+      "country": "BR",
+      "country_name": "Brasil",
+      "prepaid": false
+    },
+    "406655": {
+      "scheme": "Visa",
+      "type": "credit",
+      "brand": "Gold",
+      "bank": "Bradesco",
+      "bank_name": "Banco Bradesco S.A.",
+      "country": "BR",
+      "country_name": "Brasil",
+      "prepaid": false
+    },
+    "522840": {
+      "scheme": "Mastercard",
+      "type": "credit",
+      "brand": "Platinum",
+      "bank": "Bradesco",
+      "bank_name": "Banco Bradesco S.A.",
+      "country": "BR",
+      "country_name": "Brasil",
+      "prepaid": false
+    },
+    "650485": {
+      "scheme": "Elo",
+      "type": "credit",
+      "brand": "Standard",
+      "bank": "Banco do Brasil",
+      "bank_name": "Banco do Brasil S.A.",
+      "country": "BR",
+      "country_name": "Brasil",
+      "prepaid": false
+    },
+    "498407": {
+      "scheme": "Visa",
+      "type": "credit",
+      "brand": "Gold",
+      "bank": "Banco do Brasil",
+      "bank_name": "Banco do Brasil S.A.",
+      "country": "BR",
+      "country_name": "Brasil",
+      "prepaid": false,
+      "product_hint": "Ourocard"
+    },
+    "548046": {
+      "scheme": "Mastercard",
+      "type": "credit",
+      "brand": "Platinum",
+      "bank": "Banco do Brasil",
+      "bank_name": "Banco do Brasil S.A.",
+      "country": "BR",
+      "country_name": "Brasil",
+      "prepaid": false,
+      "product_hint": "Ourocard"
+    },
+    "423909": {
+      "scheme": "Visa",
+      "type": "credit",
+      "brand": "Gold",
+      "bank": "Caixa",
+      "bank_name": "Caixa Econômica Federal",
+      "country": "BR",
+      "country_name": "Brasil",
+      "prepaid": false
+    },
+    "520132": {
+      "scheme": "Mastercard",
+      "type": "credit",
+      "brand": "Standard",
+      "bank": "Caixa",
+      "bank_name": "Caixa Econômica Federal",
+      "country": "BR",
+      "country_name": "Brasil",
+      "prepaid": false
+    },
+    "544731": {
+      "scheme": "Mastercard",
+      "type": "credit",
+      "brand": "Gold",
+      "bank": "Santander",
+      "bank_name": "Banco Santander (Brasil) S.A.",
+      "country": "BR",
+      "country_name": "Brasil",
+      "prepaid": false
+    },
+    "422061": {
+      "scheme": "Visa",
+      "type": "credit",
+      "brand": "Gold",
+      "bank": "Santander",
+      "bank_name": "Banco Santander (Brasil) S.A.",
+      "country": "BR",
+      "country_name": "Brasil",
+      "prepaid": false
+    },
+    "530780": {
+      "scheme": "Mastercard",
+      "type": "credit",
+      "brand": "Gold",
+      "bank": "Inter",
+      "bank_name": "Banco Inter S.A.",
+      "country": "BR",
+      "country_name": "Brasil",
+      "prepaid": false
+    },
+    "527496": {
+      "scheme": "Mastercard",
+      "type": "credit",
+      "brand": "Black",
+      "bank": "Inter",
+      "bank_name": "Banco Inter S.A.",
+      "country": "BR",
+      "country_name": "Brasil",
+      "prepaid": false
+    },
+    "411773": {
+      "scheme": "Visa",
+      "type": "credit",
+      "brand": "Gold",
+      "bank": "C6 Bank",
+      "bank_name": "C6 Bank S.A.",
+      "country": "BR",
+      "country_name": "Brasil",
+      "prepaid": false
+    },
+    "514868": {
+      "scheme": "Mastercard",
+      "type": "credit",
+      "brand": "Black",
+      "bank": "C6 Bank",
+      "bank_name": "C6 Bank S.A.",
+      "country": "BR",
+      "country_name": "Brasil",
+      "prepaid": false,
+      "product_hint": "C6 Carbon"
+    },
+    "522499": {
+      "scheme": "Mastercard",
+      "type": "credit",
+      "brand": "Gold",
+      "bank": "BTG Pactual",
+      "bank_name": "Banco BTG Pactual S.A.",
+      "country": "BR",
+      "country_name": "Brasil",
+      "prepaid": false
+    },
+    "406669": {
+      "scheme": "Visa",
+      "type": "credit",
+      "brand": "Classic",
+      "bank": "Mercado Pago",
+      "bank_name": "Mercado Pago / Mercado Livre",
+      "country": "BR",
+      "country_name": "Brasil",
+      "prepaid": false
+    },
+    "515590": {
+      "scheme": "Mastercard",
+      "type": "credit",
+      "brand": "Gold",
+      "bank": "PicPay",
+      "bank_name": "PicPay Bank - Banco Múltiplo S.A.",
+      "country": "BR",
+      "country_name": "Brasil",
+      "prepaid": false
+    },
+    "415272": {
+      "scheme": "Visa",
+      "type": "credit",
+      "brand": "Classic",
+      "bank": "PagBank",
+      "bank_name": "Banco Seguro / PagSeguro",
+      "country": "BR",
+      "country_name": "Brasil",
+      "prepaid": false
+    },
+    "427165": {
+      "scheme": "Visa",
+      "type": "credit",
+      "brand": "Infinite",
+      "bank": "XP",
+      "bank_name": "Banco XP S.A.",
+      "country": "BR",
+      "country_name": "Brasil",
+      "prepaid": false
+    },
+    "425850": {
+      "scheme": "Visa",
+      "type": "credit",
+      "brand": "Classic",
+      "bank": "Neon",
+      "bank_name": "Neon Pagamentos / Banco Votorantim",
+      "country": "BR",
+      "country_name": "Brasil",
+      "prepaid": false
+    },
+    "536119": {
+      "scheme": "Mastercard",
+      "type": "credit",
+      "brand": "Gold",
+      "bank": "Banco Pan",
+      "bank_name": "Banco Pan S.A.",
+      "country": "BR",
+      "country_name": "Brasil",
+      "prepaid": false
+    },
+    "479424": {
+      "scheme": "Visa",
+      "type": "credit",
+      "brand": "Gold",
+      "bank": "Sicredi",
+      "bank_name": "Banco Cooperativo Sicredi S.A.",
+      "country": "BR",
+      "country_name": "Brasil",
+      "prepaid": false
+    },
+    "512267": {
+      "scheme": "Mastercard",
+      "type": "credit",
+      "brand": "Gold",
+      "bank": "Sicoob",
+      "bank_name": "Banco Cooperativo Sicoob S.A.",
+      "country": "BR",
+      "country_name": "Brasil",
+      "prepaid": false
+    },
+    "428267": {
+      "scheme": "Visa",
+      "type": "credit",
+      "brand": "Platinum",
+      "bank": "Safra",
+      "bank_name": "Banco Safra S.A.",
+      "country": "BR",
+      "country_name": "Brasil",
+      "prepaid": false
+    },
+    "470598": {
+      "scheme": "Visa",
+      "type": "credit",
+      "brand": "Platinum",
+      "bank": "Porto Seguro",
+      "bank_name": "Porto Seguro Financeira",
+      "country": "BR",
+      "country_name": "Brasil",
+      "prepaid": false
+    }
+  }
+}
